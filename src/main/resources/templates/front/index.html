@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/base :: head('首页')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <p class="hero-kicker">借阅 · 漂流 · 共享</p>
+                <h1>让闲置的书<br>继续被读下去</h1>
+                <p class="hero-desc">
+                    借阅模式下有借有还，漂流模式下无偿传递。发布、审核、借还、评价全部留痕，
+                    让每一次流转都有据可查。
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" th:href="@{/book/list}">浏览图书广场</a>
+                    <a sec:authorize="isAuthenticated()" class="btn btn-ghost" th:href="@{/book/publish}">发布一本书</a>
+                    <a sec:authorize="!isAuthenticated()" class="btn btn-ghost" th:href="@{/register}">注册开始</a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <strong th:text="${latestBooks != null ? #lists.size(latestBooks) : 0}">0</strong>
+                    <span>最新上架</span>
+                </div>
+                <div class="stat">
+                    <strong th:text="${hotBooks != null ? #lists.size(hotBooks) : 0}">0</strong>
+                    <span>热门在榜</span>
+                </div>
+                <div class="stat">
+                    <strong th:text="${notices != null ? #lists.size(notices) : 0}">0</strong>
+                    <span>条公告</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section" th:if="${notices != null and !notices.isEmpty()}">
+        <div class="section-head">
+            <h2>平台公告</h2>
+        </div>
+        <ul class="notice-list">
+            <li th:each="n : ${notices}">
+                <span class="notice-top" th:if="${n.topFlag == 1}">置顶</span>
+                <span class="notice-title" th:text="${n.title}">公告标题</span>
+                <span class="muted" th:text="${#temporals.format(n.createTime, 'MM-dd')}">日期</span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="container section">
+        <div class="section-head">
+            <h2>最新上架</h2>
+            <a class="more" th:href="@{/book/list}">查看全部 →</a>
+        </div>
+        <div class="book-grid" th:if="${latestBooks != null and !latestBooks.isEmpty()}">
+            <div th:each="b : ${latestBooks}">
+                <div th:replace="~{fragments/card :: card(${b})}"></div>
+            </div>
+        </div>
+        <div class="empty" th:if="${latestBooks == null or latestBooks.isEmpty()}">
+            还没有已上架的图书。管理员审核通过后，图书会出现在这里。
+        </div>
+    </section>
+
+    <section class="container section" th:if="${hotBooks != null and !hotBooks.isEmpty()}">
+        <div class="section-head">
+            <h2>热门漂流</h2>
+            <span class="muted">按浏览量排序</span>
+        </div>
+        <div class="book-grid">
+            <div th:each="b : ${hotBooks}">
+                <div th:replace="~{fragments/card :: card(${b})}"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

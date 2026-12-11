@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('我的图书')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main class="container section">
+    <div class="page-head row-between">
+        <div>
+            <h1>我的图书</h1>
+            <p class="muted">共 <span th:text="${page.total}">0</span> 本</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/book/publish}">+ 发布图书</a>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <div class="tabs">
+        <a th:href="@{/user/books}" th:classappend="${q.status == null} ? 'active'">全部</a>
+        <a th:href="@{/user/books(status=0)}" th:classappend="${q.status != null and q.status == 0} ? 'active'">待审核</a>
+        <a th:href="@{/user/books(status=1)}" th:classappend="${q.status != null and q.status == 1} ? 'active'">可借</a>
+        <a th:href="@{/user/books(status=2)}" th:classappend="${q.status != null and q.status == 2} ? 'active'">已借出</a>
+        <a th:href="@{/user/books(status=3)}" th:classappend="${q.status != null and q.status == 3} ? 'active'">已下架</a>
+        <a th:href="@{/user/books(status=4)}" th:classappend="${q.status != null and q.status == 4} ? 'active'">审核拒绝</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>图书</th>
+                <th>分类</th>
+                <th>模式</th>
+                <th>状态</th>
+                <th>浏览</th>
+                <th>收藏</th>
+                <th class="right">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${page.records}">
+                <td>
+                    <div class="cell-book">
+                        <div class="thumb" th:replace="~{fragments/cover :: cover(${b.coverPath}, ${b.title})}"></div>
+                        <div>
+                            <a class="cell-title" th:href="@{/book/detail/{id}(id=${b.id})}" th:text="${b.title}">书名</a>
+                            <div class="muted small" th:text="${b.author != null and b.author != '' ? b.author : '佚名'}">作者</div>
+                        </div>
+                    </div>
+                </td>
+                <td th:text="${b.categoryName}">分类</td>
+                <td th:text="${T(com.example.bookshare.common.enums.BookMode).descOf(b.mode)}">模式</td>
+                <td>
+                    <span class="tag" th:classappend="${' tag-s' + b.status}"
+                          th:text="${T(com.example.bookshare.common.enums.BookStatus).descOf(b.status)}">状态</span>
+                </td>
+                <td th:text="${b.viewCount}">0</td>
+                <td th:text="${b.favoriteCount}">0</td>
+                <td class="right">
+                    <a class="btn btn-ghost btn-sm" th:href="@{/book/edit/{id}(id=${b.id})}">编辑</a>
+                    <form class="inline-form" th:if="${b.status == 1}"
+                          th:action="@{/book/offline/{id}(id=${b.id})}" method="post"
+                          onsubmit="return confirm('确认下架？')">
+                        <button class="btn btn-ghost btn-sm" type="submit">下架</button>
+                    </form>
+                    <form class="inline-form" th:if="${b.status != 2}"
+                          th:action="@{/book/delete/{id}(id=${b.id})}" method="post"
+                          onsubmit="return confirm('确认删除？删除后不可恢复。')">
+                        <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${page.records.isEmpty()}">
+        这里还没有图书。点击右上角"发布图书"开始。
+    </div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

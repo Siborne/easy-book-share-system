@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('登录')}"></head>
+<body class="auth-body">
+<div class="auth-card">
+    <div class="auth-brand"><span class="brand-mark">漂</span></div>
+    <h1>登录</h1>
+    <p class="muted">图书漂流与借阅共享系统</p>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+
+    <form th:action="@{/doLogin}" method="post">
+        <input type="hidden" name="uuid" th:value="${uuid}">
+        <label class="field">
+            <span>用户名</span>
+            <input type="text" name="username" required autofocus autocomplete="username">
+        </label>
+        <label class="field">
+            <span>密码</span>
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <label class="field">
+            <span>验证码</span>
+            <span class="captcha-row">
+                <input type="text" name="captcha" maxlength="4" required autocomplete="off">
+                <img id="captchaImg" alt="验证码" title="点击刷新"
+                     th:src="@{/captcha(uuid=${uuid})}"
+                     th:attr="data-url=@{/captcha}"
+                     onclick="refreshCaptcha()">
+            </span>
+        </label>
+        <label class="checkbox">
+            <input type="checkbox" name="remember-me"> 记住我（7 天）
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">登 录</button>
+    </form>
+
+    <p class="auth-alt">还没有账号？<a th:href="@{/register}">立即注册</a></p>
+    <p class="hint">演示账号：admin / 123456（管理员）　reader / 123456（普通用户）</p>
+</div>
+
+<script>
+    function refreshCaptcha() {
+        const img = document.getElementById('captchaImg');
+        const uuid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        document.querySelector('input[name=uuid]').value = uuid;
+        img.src = img.dataset.url + '?uuid=' + encodeURIComponent(uuid);
+    }
+</script>
+</body>
+</html>

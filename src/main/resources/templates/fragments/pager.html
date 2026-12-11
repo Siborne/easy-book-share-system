@@ -1,0 +1,8 @@
+<div th:fragment="pager(page, baseQuery)" class="pager" th:if="${page.pages > 1}">
+    <a class="btn btn-ghost btn-sm" th:if="${page.current > 1}"
+       th:href="${baseQuery + '&page=' + (page.current - 1)}">上一页</a>
+    <span class="pager-info" th:text="${page.current} + ' / ' + ${page.pages}">1 / 1</span>
+    <a class="btn btn-ghost btn-sm" th:if="${page.current < page.pages}"
+       th:href="${baseQuery + '&page=' + (page.current + 1)}">下一页</a>
+    <span class="muted" th:text="'共 ' + ${page.total} + ' 条'">共 0 条</span>
+</div>

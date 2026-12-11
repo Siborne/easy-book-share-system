@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('图书审核')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+<div th:replace="~{layout/base :: adminNav}"></div>
+
+<main class="container section">
+    <div class="page-head">
+        <h1>图书审核</h1>
+        <p class="muted">待审核图书通过后才会在图书广场展示；拒绝时必须填写原因。</p>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <div class="tabs">
+        <a th:href="@{/admin/books(status=0)}"
+           th:classappend="${q.status != null and q.status == 0} ? 'active'">待审核</a>
+        <a th:href="@{/admin/books}" th:classappend="${q.status == null} ? 'active'">全部图书</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>图书</th>
+                <th>分类</th>
+                <th>所有者</th>
+                <th>模式</th>
+                <th>状态</th>
+                <th>发布时间</th>
+                <th class="right">审核操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${page.records}">
+                <td>
+                    <div class="cell-book">
+                        <div class="thumb" th:replace="~{fragments/cover :: cover(${b.coverPath}, ${b.title})}"></div>
+                        <div>
+                            <a class="cell-title" th:href="@{/book/detail/{id}(id=${b.id})}" th:text="${b.title}">书名</a>
+                            <div class="muted small" th:text="${b.author != null and b.author != '' ? b.author : '佚名'}">作者</div>
+                        </div>
+                    </div>
+                </td>
+                <td th:text="${b.categoryName}">分类</td>
+                <td th:text="${b.ownerName}">所有者</td>
+                <td th:text="${T(com.example.bookshare.common.enums.BookMode).descOf(b.mode)}">模式</td>
+                <td>
+                    <span class="tag" th:classappend="${' tag-s' + b.status}"
+                          th:text="${T(com.example.bookshare.common.enums.BookStatus).descOf(b.status)}">状态</span>
+                </td>
+                <td class="small" th:text="${#temporals.format(b.createTime, 'MM-dd HH:mm')}">-</td>
+                <td class="right">
+                    <div th:if="${b.status == 0}" class="audit-actions">
+                        <form class="inline-form" th:action="@{/admin/books/audit}" method="post">
+                            <input type="hidden" name="bookId" th:value="${b.id}">
+                            <input type="hidden" name="pass" value="true">
+                            <button class="btn btn-primary btn-sm" type="submit">通过</button>
+                        </form>
+                        <form class="inline-form audit-reject" th:action="@{/admin/books/audit}" method="post"
+                              onsubmit="return confirm('确认拒绝这本书？')">
+                            <input type="hidden" name="bookId" th:value="${b.id}">
+                            <input type="hidden" name="pass" value="false">
+                            <input type="text" name="remark" placeholder="拒绝原因（必填）" maxlength="200" required>
+                            <button class="btn btn-danger btn-sm" type="submit">拒绝</button>
+                        </form>
+                    </div>
+                    <span class="muted small" th:if="${b.status != 0}">已处理</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${page.records.isEmpty()}">
+        没有待处理的图书。
+    </div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

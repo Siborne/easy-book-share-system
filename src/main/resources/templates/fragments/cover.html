@@ -1,0 +1,5 @@
+<div th:fragment="cover(coverPath, title)" class="cover">
+    <img th:if="${coverPath != null and coverPath != ''}" th:src="@{${coverPath}}" th:alt="${title}">
+    <div th:if="${coverPath == null or coverPath == ''}" class="cover-ph"
+         th:text="${title != null and #strings.length(title) > 0 ? #strings.substring(title,0,1) : '书'}">书</div>
+</div>

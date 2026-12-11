@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('功能建设中')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+<div th:replace="~{layout/base :: adminNav}"></div>
+<main class="container narrow">
+    <div class="state-card">
+        <div class="state-code">建设中</div>
+        <h1>该模块尚未实现</h1>
+        <p class="muted">
+            当前版本已完成：登录注册、动态菜单、图书发布/上传/列表/详情、管理员审核、分类管理。<br>
+            借阅漂流、收藏书评、消息通知、统计看板按计划在后续阶段交付。
+        </p>
+        <div class="state-actions">
+            <a class="btn btn-primary" th:href="@{/book/list}">去看图书</a>
+            <a class="btn btn-ghost" th:href="@{/admin/books}">去审核图书</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

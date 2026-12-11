@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf != null} ? ${_csrf.token} : ''">
+    <meta name="_csrf_header" th:content="${_csrf != null} ? ${_csrf.headerName} : ''">
+    <title th:text="${title} + ' · 图书漂流与借阅共享'">图书漂流与借阅共享</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="nav" class="site-header">
+    <div class="container nav-wrap">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">漂</span>
+            <span>图书漂流与借阅共享</span>
+        </a>
+        <nav class="nav-links">
+            <a th:href="@{/}">首页</a>
+            <a th:href="@{/book/list}">图书广场</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/book/publish}">发布图书</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/user/books}">我的图书</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/books}">管理后台</a>
+        </nav>
+        <div class="nav-user">
+            <span sec:authorize="isAuthenticated()" class="welcome"
+                  th:text="'你好，' + ${session.loginUser != null ? session.loginUser.displayName : ''}">你好</span>
+            <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-ghost btn-sm">登录</a>
+            <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="btn btn-primary btn-sm">注册</a>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="link-btn">退出</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">
+        <span>图书漂流与借阅共享系统 · 课程设计项目</span>
+        <span class="muted">Spring Boot 2.7 · Thymeleaf · MyBatis-Plus · Redis</span>
+    </div>
+</footer>
+
+<div th:fragment="flash" class="container">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<div th:fragment="adminNav" class="admin-nav">
+    <div class="container admin-nav-inner">
+        <th:block th:each="m : ${session.menus}">
+            <th:block th:if="${!#lists.isEmpty(m.children)}">
+                <a th:each="c : ${m.children}" th:href="@{${c.path}}" th:text="${c.menuName}">子菜单</a>
+            </th:block>
+            <a th:if="${#lists.isEmpty(m.children) and m.path != null}"
+               th:href="@{${m.path}}" th:text="${m.menuName}">菜单</a>
+        </th:block>
+    </div>
+</div>
+
+</body>
+</html>

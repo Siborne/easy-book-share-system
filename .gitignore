@@ -1,0 +1,30 @@
+# 构建产物
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# 运行时数据（上传目录已在项目外，此处兜底）
+upload/
+logs/
+*.log
+
+# 本地环境与密钥
+application-local.yml
+application-prod.yml
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+
+# 脚本备份快照不入库（按需手动归档）
+scripts/_backup/

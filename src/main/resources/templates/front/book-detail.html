@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/base :: head(${book.title})}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main class="container section">
+    <nav class="crumb">
+        <a th:href="@{/book/list}">图书广场</a>
+        <span>/</span>
+        <span th:text="${book.title}">书名</span>
+    </nav>
+
+    <div class="detail">
+        <div class="detail-cover">
+            <div th:replace="~{fragments/cover :: cover(${book.coverPath}, ${book.title})}"></div>
+        </div>
+
+        <div class="detail-info">
+            <h1 th:text="${book.title}">书名</h1>
+            <p class="detail-author" th:text="${book.author != null and book.author != '' ? book.author : '佚名'}">作者</p>
+
+            <div class="tag-row">
+                <span class="tag" th:classappend="${' tag-s' + book.status}"
+                      th:text="${T(com.example.bookshare.common.enums.BookStatus).descOf(book.status)}">状态</span>
+                <span class="tag tag-ghost"
+                      th:text="${T(com.example.bookshare.common.enums.BookMode).descOf(book.mode)}">模式</span>
+            </div>
+
+            <dl class="kv">
+                <dt>分类</dt>
+                <dd th:text="${book.categoryName}">分类</dd>
+                <dt>所有者</dt>
+                <dd th:text="${book.ownerName}">所有者</dd>
+                <dt>可借天数</dt>
+                <dd th:text="${book.mode == 2 ? '漂流不限归还' : book.borrowDays + ' 天'}">30 天</dd>
+                <dt>浏览量</dt>
+                <dd th:text="${book.viewCount}">0</dd>
+                <dt>收藏</dt>
+                <dd th:text="${book.favoriteCount}">0</dd>
+                <dt>发布时间</dt>
+                <dd th:text="${#temporals.format(book.createTime, 'yyyy-MM-dd HH:mm')}">-</dd>
+            </dl>
+
+            <div class="alert alert-error" th:if="${book.status == 4 and book.auditRemark != null}"
+                 th:text="'审核未通过：' + ${book.auditRemark}"></div>
+            <div class="alert alert-error" th:if="${book.status == 0}">
+                该图书正在等待管理员审核，审核通过后才会在图书广场展示。
+            </div>
+
+            <div class="detail-actions">
+                <a sec:authorize="!isAuthenticated()" class="btn btn-primary"
+                   th:href="@{/login(redirect=${'/book/detail/' + book.id})}">登录后申请</a>
+
+                <a sec:authorize="isAuthenticated()" th:if="${isOwner and book.status != 2}"
+                   class="btn btn-primary" th:href="@{/book/edit/{id}(id=${book.id})}">编辑图书</a>
+
+                <form sec:authorize="isAuthenticated()" th:if="${isOwner and book.status == 1}"
+                      th:action="@{/book/offline/{id}(id=${book.id})}" method="post" class="inline-form"
+                      onsubmit="return confirm('确认下架这本书？下架后不可被申请。')">
+                    <button class="btn btn-ghost" type="submit">下架</button>
+                </form>
+
+                <button sec:authorize="isAuthenticated()" th:if="${!isOwner and book.status == 1}"
+                        class="btn btn-primary" disabled
+                        title="借阅与漂流模块尚未实现">申请借阅（建设中）</button>
+
+                <span sec:authorize="isAuthenticated()" th:if="${!isOwner and book.status == 2}"
+                      class="muted">该图书当前已被借出</span>
+
+                <a class="btn btn-ghost" th:href="@{/book/list}">返回列表</a>
+            </div>
+        </div>
+    </div>
+
+    <section class="desc">
+        <h2>内容简介</h2>
+        <p th:if="${book.description != null and book.description != ''}"
+           th:text="${book.description}">简介</p>
+        <p class="muted" th:if="${book.description == null or book.description == ''}">暂无简介</p>
+        <p class="muted" th:if="${book.isbn != null and book.isbn != ''}"
+           th:text="'ISBN：' + ${book.isbn}"></p>
+    </section>
+
+    <section class="desc">
+        <h2>书评</h2>
+        <p class="muted">书评模块将在借阅闭环完成后开放：只有完成一次借阅的读者才能评价。</p>
+    </section>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

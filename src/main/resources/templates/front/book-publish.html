@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${form.id != null ? '编辑图书' : '发布图书'})}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main class="container narrow section">
+    <div class="page-head">
+        <h1 th:text="${form.id != null ? '编辑图书' : '发布图书'}">发布图书</h1>
+        <p class="muted">
+            <span th:if="${form.id == null}">提交后进入待审核状态，管理员通过后才会在图书广场展示。</span>
+            <span th:if="${form.id != null}">修改模式、可借天数或封面会重新进入待审核。</span>
+        </p>
+    </div>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+    <form class="form-card" th:action="${formAction}" method="post"
+          enctype="multipart/form-data" th:object="${form}">
+        <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+            <div th:each="e : ${#fields.errors('*')}" th:text="${e}"></div>
+        </div>
+        <div class="form-row">
+            <label class="field">
+                <span>书名 <em>*</em></span>
+                <input type="text" th:field="*{title}" maxlength="100" required>
+            </label>
+            <label class="field">
+                <span>作者</span>
+                <input type="text" th:field="*{author}" maxlength="100">
+            </label>
+        </div>
+
+        <div class="form-row">
+            <label class="field">
+                <span>分类 <em>*</em></span>
+                <select th:field="*{categoryId}" required>
+                    <option value="">请选择分类</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                </select>
+            </label>
+            <label class="field">
+                <span>ISBN</span>
+                <input type="text" th:field="*{isbn}" maxlength="20">
+            </label>
+        </div>
+
+        <div class="form-row">
+            <label class="field">
+                <span>模式 <em>*</em></span>
+                <select th:field="*{mode}" required>
+                    <option th:value="1">借阅（有借有还）</option>
+                    <option th:value="2">漂流（无偿传递）</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>可借天数 <em>*</em></span>
+                <input type="number" th:field="*{borrowDays}" min="1" max="90" required>
+                <small class="muted">1-90 天；漂流模式下不产生应还日期。</small>
+            </label>
+        </div>
+
+        <label class="field">
+            <span>封面</span>
+            <input type="file" name="coverFile" accept=".jpg,.jpeg,.png">
+            <small class="muted">jpg / jpeg / png，不超过 5MB。不选则保留原封面。</small>
+            <div class="cover-preview" th:if="${form.coverPath != null and form.coverPath != ''}">
+                <img th:src="@{${form.coverPath}}" alt="当前封面">
+                <span class="muted">当前封面</span>
+            </div>
+        </label>
+
+        <label class="field">
+            <span>内容简介</span>
+            <textarea th:field="*{description}" rows="6" maxlength="2000"
+                      placeholder="书的品相、适合谁读、有无笔记等"></textarea>
+        </label>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${form.id != null ? '保存修改' : '提交审核'}">提交审核</button>
+            <a class="btn btn-ghost" th:href="@{/user/books}">取消</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('注册')}"></head>
+<body class="auth-body">
+<div class="auth-card">
+    <div class="auth-brand"><span class="brand-mark">漂</span></div>
+    <h1>注册</h1>
+    <p class="muted">注册后即可发布图书、参与借阅与漂流</p>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+    <form th:action="@{/register}" th:object="${form}" method="post">
+        <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+            <div th:each="e : ${#fields.errors('*')}" th:text="${e}"></div>
+        </div>
+        <label class="field">
+            <span>用户名</span>
+            <input type="text" th:field="*{username}" placeholder="4-20 位字母、数字或下划线" required>
+        </label>
+        <label class="field">
+            <span>昵称</span>
+            <input type="text" th:field="*{nickname}" placeholder="展示给其他用户的名字" required>
+        </label>
+        <label class="field">
+            <span>邮箱</span>
+            <input type="email" th:field="*{email}" placeholder="可选">
+        </label>
+        <label class="field">
+            <span>密码</span>
+            <input type="password" th:field="*{password}" placeholder="6-20 位" required>
+        </label>
+        <label class="field">
+            <span>确认密码</span>
+            <input type="password" th:field="*{confirmPassword}" required>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">注 册</button>
+    </form>
+
+    <p class="auth-alt">已有账号？<a th:href="@{/login}">去登录</a></p>
+</div>
+</body>
+</html>

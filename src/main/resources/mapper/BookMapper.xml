@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookshare.mapper.BookMapper">
+
+    <!-- 列表：JOIN 分类与所有者，避免 N+1；分页由 MyBatis-Plus 插件改写 COUNT -->
+    <select id="selectBookPage" resultType="com.example.bookshare.model.vo.BookListVO">
+        SELECT b.id,
+               b.title,
+               b.author,
+               b.cover_path,
+               b.mode,
+               b.status,
+               b.view_count,
+               b.favorite_count,
+               b.create_time,
+               c.name AS category_name,
+               u.nickname AS owner_name
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        LEFT JOIN sys_user u ON u.id = b.owner_id
+        WHERE b.deleted = 0
+        <if test="q.status != null">
+            AND b.status = #{q.status}
+        </if>
+        <if test="q.categoryId != null">
+            AND b.category_id = #{q.categoryId}
+        </if>
+        <if test="q.mode != null">
+            AND b.mode = #{q.mode}
+        </if>
+        <if test="q.ownerId != null">
+            AND b.owner_id = #{q.ownerId}
+        </if>
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (b.title LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR b.author LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR b.isbn LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        <choose>
+            <when test="'hot'.equals(q.sort)">
+                ORDER BY b.view_count DESC, b.id DESC
+            </when>
+            <when test="'favorite'.equals(q.sort)">
+                ORDER BY b.favorite_count DESC, b.id DESC
+            </when>
+            <otherwise>
+                ORDER BY b.create_time DESC, b.id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectDetailById" resultType="com.example.bookshare.model.vo.BookDetailVO">
+        SELECT b.id,
+               b.title,
+               b.author,
+               b.isbn,
+               b.cover_path,
+               b.description,
+               b.mode,
+               b.status,
+               b.borrow_days,
+               b.view_count,
+               b.favorite_count,
+               b.audit_remark,
+               b.category_id,
+               b.owner_id,
+               b.create_time,
+               c.name AS category_name,
+               u.nickname AS owner_name,
+               u.avatar_path AS owner_avatar
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        LEFT JOIN sys_user u ON u.id = b.owner_id
+        WHERE b.id = #{id}
+          AND b.deleted = 0
+    </select>
+
+</mapper>

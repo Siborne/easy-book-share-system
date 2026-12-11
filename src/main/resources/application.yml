@@ -1,0 +1,54 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  profiles:
+    active: dev
+  application:
+    name: book-share
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+  mvc:
+    hiddenmethod:
+      filter:
+        enabled: true
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/*.xml
+  type-aliases-package: com.example.bookshare.model.entity
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+upload:
+  # 绝对路径，位于项目外：mvn clean / 重新打包都不会误删（docs/04 D-03）
+  dir: D:/Siborne/upload/book/
+  url-prefix: /upload/book/
+  allow-ext: jpg,jpeg,png
+  max-size: 5242880
+
+logging:
+  level:
+    root: info
+    com.example.bookshare: debug
+    com.example.bookshare.mapper: debug

@@ -1,0 +1,3 @@
+<span th:fragment="tag(status)"
+      th:class="${'tag tag-s' + status}"
+      th:text="${T(com.example.bookshare.common.enums.BookStatus).descOf(status)}">状态</span>

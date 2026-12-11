@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('操作未完成')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+<main class="container narrow">
+    <div class="state-card">
+        <div class="state-code" th:text="${code} ?: '出错了'">出错了</div>
+        <h1>操作未完成</h1>
+        <p class="muted" th:text="${message} ?: '请稍后重试'">请稍后重试</p>
+        <div class="state-actions">
+            <a class="btn btn-primary" th:href="@{/}">返回首页</a>
+            <a class="btn btn-ghost" href="javascript:history.back()">返回上一页</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
