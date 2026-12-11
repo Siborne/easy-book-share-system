@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('公告管理')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+<div th:replace="~{layout/base :: adminNav}"></div>
+
+<main class="container section">
+    <div class="page-head">
+        <h1>公告管理</h1>
+        <p class="muted">共 <span th:text="${page.total}">0</span> 条。置顶公告排在前面，下线的公告不在前台展示。</p>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <form class="form-card compact" th:action="@{/admin/notice/save}" method="post">
+        <div class="form-row">
+            <label class="field">
+                <span>公告标题</span>
+                <input type="text" name="title" maxlength="100" required placeholder="如：系统维护通知">
+            </label>
+            <label class="field">
+                <span>置顶</span>
+                <select name="topFlag">
+                    <option value="0">普通</option>
+                    <option value="1">置顶</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>状态</span>
+                <select name="status">
+                    <option value="1">发布</option>
+                    <option value="0">下线</option>
+                </select>
+            </label>
+        </div>
+        <label class="field">
+            <span>正文</span>
+            <textarea name="content" rows="6" maxlength="5000"
+                      placeholder="公告正文，最多 5000 字"></textarea>
+        </label>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">发布公告</button>
+        </div>
+    </form>
+
+    <form class="filter-bar" th:action="@{/admin/notice}" method="get">
+        <input type="text" name="keyword" th:value="${q.keyword}" placeholder="按标题搜索" maxlength="100">
+        <select name="status">
+            <option value="">全部状态</option>
+            <option value="1" th:selected="${q.status != null and q.status == 1}">发布</option>
+            <option value="0" th:selected="${q.status != null and q.status == 0}">下线</option>
+        </select>
+        <button class="btn btn-ghost" type="submit">筛选</button>
+    </form>
+
+    <div class="table-wrap" th:if="${!page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>标题</th>
+                <th>置顶</th>
+                <th>状态</th>
+                <th>发布时间</th>
+                <th class="right">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="n : ${page.records}">
+                <td>
+                    <span class="notice-top" th:if="${n.topFlag == 1}">置顶</span>
+                    <a class="cell-title" th:href="@{/notice/{id}(id=${n.id})}"
+                       th:text="${n.title}">公告标题</a>
+                </td>
+                <td>
+                    <span class="tag tag-s0" th:if="${n.topFlag == 1}">置顶</span>
+                    <span class="muted small" th:if="${n.topFlag != 1}">普通</span>
+                </td>
+                <td>
+                    <span class="tag" th:classappend="${n.status == 1} ? ' tag-s1' : ' tag-s3'"
+                          th:text="${n.status == 1 ? '发布' : '下线'}">状态</span>
+                </td>
+                <td class="small" th:text="${#temporals.format(n.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td class="right">
+                    <details class="inline-edit">
+                        <summary class="btn btn-ghost btn-sm">编辑</summary>
+                        <form class="edit-pop" th:action="@{/admin/notice/save}" method="post">
+                            <input type="hidden" name="id" th:value="${n.id}">
+                            <input type="text" name="title" th:value="${n.title}" maxlength="100" required>
+                            <textarea name="content" rows="5" maxlength="5000"
+                                      th:text="${n.content}"></textarea>
+                            <select name="topFlag">
+                                <option value="0" th:selected="${n.topFlag != 1}">普通</option>
+                                <option value="1" th:selected="${n.topFlag == 1}">置顶</option>
+                            </select>
+                            <select name="status">
+                                <option value="1" th:selected="${n.status == 1}">发布</option>
+                                <option value="0" th:selected="${n.status == 0}">下线</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm" type="submit">保存</button>
+                        </form>
+                    </details>
+                    <form class="inline-form" th:action="@{/admin/notice/status/{id}(id=${n.id})}" method="post">
+                        <input type="hidden" name="status" th:value="${n.status == 1 ? 0 : 1}">
+                        <button class="btn btn-ghost btn-sm" type="submit"
+                                th:text="${n.status == 1 ? '下线' : '上线'}">下线</button>
+                    </form>
+                    <form class="inline-form" th:action="@{/admin/notice/delete/{id}(id=${n.id})}"
+                          method="post" onsubmit="return confirm('确认删除该公告？')">
+                        <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${page.records.isEmpty()}">还没有公告，先在上方发布一条。</div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

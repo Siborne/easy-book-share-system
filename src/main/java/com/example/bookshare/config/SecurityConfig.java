@@ -41,7 +41,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeRequests()
                 .antMatchers("/", "/index", "/book/list", "/book/detail/**",
-                        "/login", "/register", "/captcha",
+                        "/notice/**", "/login", "/register", "/captcha",
                         "/css/**", "/js/**", "/img/**", "/upload/**",
                         "/error", "/403", "/favicon.ico").permitAll()
                 .antMatchers("/admin/**").hasRole("ADMIN")

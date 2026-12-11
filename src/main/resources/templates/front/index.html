@@ -45,7 +45,7 @@
         <ul class="notice-list">
             <li th:each="n : ${notices}">
                 <span class="notice-top" th:if="${n.topFlag == 1}">置顶</span>
-                <span class="notice-title" th:text="${n.title}">公告标题</span>
+                <a class="notice-title" th:href="@{/notice/{id}(id=${n.id})}" th:text="${n.title}">公告标题</a>
                 <span class="muted" th:text="${#temporals.format(n.createTime, 'MM-dd')}">日期</span>
             </li>
         </ul>
