@@ -1,4 +1,4 @@
-package com.example.bookshare.web.filter;
+package com.example.bookshare.filter;
 
 import cn.hutool.core.util.StrUtil;
 import com.example.bookshare.common.RedisKeys;

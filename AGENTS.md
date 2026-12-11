@@ -22,7 +22,7 @@
 | 构建 | `mvn -q -DskipTests package`，产物 `target/book-share-1.0.0.jar`。 |
 | 单模块 / 单包构建 | 未配置（单模块工程）。 |
 | 生成 / 迁移 | 未配置 ORM 生成；库表变更手写 SQL，并同步 `sql/schema.sql`、实体与 Mapper。 |
-| 入口与核心目录 | `src/main/java/com/example/bookshare/` 按 `common`、`config`、`mapper`、`model.{entity,dto,vo}`、`security`、`service`（+`impl`）、`util`、`web.{controller,filter,handler}` 分层；`src/main/resources/` 含 `templates/`、`static/`、`mapper/`、`application*.yml`；`docs/` 放需求、技术方案、开发台账与规范；`sql/` 放建表与初始化数据；`scripts/` 放 Windows 脚本。 |
+| 入口与核心目录 | `src/main/java/com/example/bookshare/` 按 `common`、`config`、`mapper`、`model.{entity,dto,vo}`、`security`、`service`（+`impl`）、`util`、`controller`、`filter`、`handler` 分层；`src/main/resources/` 含 `templates/`、`static/`、`mapper/`、`application*.yml`；`docs/` 放需求、技术方案、开发台账与规范；`sql/` 放建表与初始化数据；`scripts/` 放 Windows 脚本。 |
 | 代码风格 | 4 空格缩进，K&R 大括号，`if/for/while` 必带大括号，行宽 120；类名 UpperCamel，方法 lowerCamel，常量 UPPER_SNAKE；时间统一 `java.time`，禁止 `java.util.Date`；Checkstyle 在 Maven `validate` 阶段强制执行。 |
 | 禁止事项 | 不提交密钥、token、`application-local.yml`、`application-prod.yml`、`target/`、`scripts/_backup/`；不跳过 Checkstyle（禁用 `-Dcheckstyle.skip`）；不引入 `spring-boot-starter-amqp`（RabbitMQ 本期延期，见 `docs/04` 决策 D-05）；不手改 `target/`。 |
 | 运行依赖 | MySQL `book_share`（127.0.0.1:3306）与 Redis（127.0.0.1:6379，无密码）。 |
@@ -40,7 +40,7 @@
 
 ### 0.1 本仓库专用规则
 
-- 分层只能自上而下：`web → service → mapper → model`。Controller 只依赖 Service 接口，不注入 Mapper；事务只写在 `service.impl`，且必须 `@Transactional(rollbackFor = Exception.class)`；状态流转一律"条件更新 + 判断影响行数"，禁止先查后改。
+- 分层只能自上而下：`controller → service → mapper → model`。Controller 只依赖 Service 接口，不注入 Mapper；事务只写在 `service.impl`，且必须 `@Transactional(rollbackFor = Exception.class)`；状态流转一律"条件更新 + 判断影响行数"，禁止先查后改。
 - 新增 Service 必须"接口在 `service`、实现在 `service.impl`"；新增 VO 时，Mapper XML 的 `resultType` 写全限定名。
 - `sql/schema.sql` 是破坏性重建（DROP+CREATE），只能在初始化或重置演示数据时执行；`sql/data.sql` 用 `INSERT IGNORE`，可重复执行。执行前先确认，执行后启动应用验证。
 - `PlaceholderController` 是临时脚手架，实现一个模块就删一条对应映射，避免与真实控制器抢路由。

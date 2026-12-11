@@ -1,4 +1,4 @@
-package com.example.bookshare.web.handler;
+package com.example.bookshare.handler;
 
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;

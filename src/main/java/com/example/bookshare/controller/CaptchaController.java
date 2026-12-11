@@ -1,4 +1,4 @@
-package com.example.bookshare.web.controller;
+package com.example.bookshare.controller;
 
 import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.LineCaptcha;

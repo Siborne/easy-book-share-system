@@ -1,4 +1,4 @@
-package com.example.bookshare.web.handler;
+package com.example.bookshare.handler;
 
 import com.example.bookshare.common.BizException;
 import com.example.bookshare.common.Result;

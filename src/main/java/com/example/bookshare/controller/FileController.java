@@ -1,4 +1,4 @@
-package com.example.bookshare.web.controller;
+package com.example.bookshare.controller;
 
 import com.example.bookshare.common.Result;
 import com.example.bookshare.service.FileService;

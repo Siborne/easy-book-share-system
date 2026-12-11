@@ -1,4 +1,4 @@
-package com.example.bookshare.web.controller.admin;
+package com.example.bookshare.controller.admin;
 
 import com.example.bookshare.common.BizException;
 import com.example.bookshare.model.entity.BookCategory;

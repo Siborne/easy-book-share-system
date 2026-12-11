@@ -1,10 +1,10 @@
 package com.example.bookshare.config;
 
-import com.example.bookshare.web.filter.CaptchaFilter;
-import com.example.bookshare.web.handler.JsonAccessDeniedHandler;
-import com.example.bookshare.web.handler.JsonAuthEntryPoint;
-import com.example.bookshare.web.handler.LoginFailureHandler;
-import com.example.bookshare.web.handler.LoginSuccessHandler;
+import com.example.bookshare.filter.CaptchaFilter;
+import com.example.bookshare.handler.JsonAccessDeniedHandler;
+import com.example.bookshare.handler.JsonAuthEntryPoint;
+import com.example.bookshare.handler.LoginFailureHandler;
+import com.example.bookshare.handler.LoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
