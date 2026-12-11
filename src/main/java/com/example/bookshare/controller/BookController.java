@@ -6,6 +6,7 @@ import com.example.bookshare.model.dto.BookSaveDTO;
 import com.example.bookshare.model.entity.Book;
 import com.example.bookshare.model.vo.BookDetailVO;
 import com.example.bookshare.service.BookService;
+import com.example.bookshare.service.BookViewService;
 import com.example.bookshare.service.CategoryService;
 import com.example.bookshare.service.FavoriteService;
 import com.example.bookshare.service.FileService;
@@ -34,6 +35,7 @@ import java.nio.charset.StandardCharsets;
 public class BookController {
 
     private final BookService bookService;
+    private final BookViewService bookViewService;
     private final CategoryService categoryService;
     private final FavoriteService favoriteService;
     private final ReviewService reviewService;
@@ -67,6 +69,7 @@ public class BookController {
         model.addAttribute("averageRating", reviewService.averageOf(id));
         model.addAttribute("messages", reviewService.messagesOf(id));
         model.addAttribute("reviewPageQuery", "/book/detail/" + id + "?size=" + safeSize);
+        bookViewService.record(id);
         return "front/book-detail";
     }
 

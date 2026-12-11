@@ -1,6 +1,7 @@
 package com.example.bookshare.config;
 
 import com.example.bookshare.filter.CaptchaFilter;
+import com.example.bookshare.filter.LoginLockFilter;
 import com.example.bookshare.handler.JsonAccessDeniedHandler;
 import com.example.bookshare.handler.JsonAuthEntryPoint;
 import com.example.bookshare.handler.LoginFailureHandler;
@@ -27,6 +28,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final CaptchaFilter captchaFilter;
+    private final LoginLockFilter loginLockFilter;
     private final LoginSuccessHandler successHandler;
     private final LoginFailureHandler failureHandler;
     private final JsonAuthEntryPoint authEntryPoint;
@@ -74,7 +76,11 @@ public class SecurityConfig {
                     .authenticationEntryPoint(authEntryPoint)
                     .accessDeniedHandler(accessDeniedHandler);
 
-        http.addFilterBefore(captchaFilter, UsernamePasswordAuthenticationFilter.class);
+        // 顺序即语义：验证码 → 锁定判断 → 用户名密码认证。
+        // 先注册 lock 到 UPAF 之前，再把 captcha 注册到 lock 之前，两行不可交换；
+        // 若改成 addFilterAfter(captcha)，lock 会与 UPAF 落在同一 order，只能靠插入顺序决定先后。
+        http.addFilterBefore(loginLockFilter, UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(captchaFilter, LoginLockFilter.class);
         return http.build();
     }
 }

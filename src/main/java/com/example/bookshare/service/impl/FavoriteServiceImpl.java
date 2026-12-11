@@ -11,6 +11,8 @@ import com.example.bookshare.model.entity.Book;
 import com.example.bookshare.model.entity.Favorite;
 import com.example.bookshare.model.vo.FavoriteBookVO;
 import com.example.bookshare.service.FavoriteService;
+import com.example.bookshare.service.BookViewService;
+import com.example.bookshare.service.BookCacheService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,8 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     private final FavoriteMapper favoriteMapper;
     private final BookMapper bookMapper;
+    private final BookViewService bookViewService;
+    private final BookCacheService bookCacheService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -38,6 +42,8 @@ public class FavoriteServiceImpl implements FavoriteService {
             bookMapper.update(null, new LambdaUpdateWrapper<Book>()
                     .eq(Book::getId, bookId)
                     .setSql("favorite_count = GREATEST(favorite_count - 1, 0)"));
+            bookViewService.bumpHotRank(bookId, -3);
+            bookCacheService.evictBook(bookId);
             return false;
         }
         Favorite favorite = new Favorite();
@@ -52,6 +58,8 @@ public class FavoriteServiceImpl implements FavoriteService {
         bookMapper.update(null, new LambdaUpdateWrapper<Book>()
                 .eq(Book::getId, bookId)
                 .setSql("favorite_count = favorite_count + 1"));
+        bookViewService.bumpHotRank(bookId, 3);
+        bookCacheService.evictBook(bookId);
         return true;
     }
 

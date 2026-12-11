@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('数据看板')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+<div th:replace="~{layout/base :: adminNav}"></div>
+
+<main class="container section">
+    <div class="page-head">
+        <h1>数据看板</h1>
+        <p class="muted">数据实时取自数据库，图表加载失败不影响其他图表</p>
+    </div>
+
+    <div class="chart-grid">
+        <section class="chart-card">
+            <h2>分类图书占比</h2>
+            <div id="chartCategory" class="chart-box" data-url="/admin/chart/category" data-type="pie"></div>
+        </section>
+        <section class="chart-card">
+            <h2>近 6 个月发布趋势</h2>
+            <div id="chartMonthly" class="chart-box" data-url="/admin/chart/monthly" data-type="line"></div>
+        </section>
+        <section class="chart-card">
+            <h2>热门图书 Top10</h2>
+            <div id="chartHot" class="chart-box" data-url="/admin/chart/hot" data-type="bar"></div>
+        </section>
+        <section class="chart-card">
+            <h2>图书状态分布</h2>
+            <div id="chartBookStatus" class="chart-box" data-url="/admin/chart/book-status" data-type="pie"></div>
+        </section>
+        <section class="chart-card">
+            <h2>借阅状态分布</h2>
+            <div id="chartBorrowStatus" class="chart-box" data-url="/admin/chart/borrow-status" data-type="bar"></div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+<script th:src="@{/js/echarts.min.js}"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

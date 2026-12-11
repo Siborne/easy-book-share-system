@@ -38,6 +38,21 @@ public final class RedisKeys {
     /** 登录失败计数，TTL 15min */
     public static final String LOGIN_FAIL = "login:fail:";
 
+    /** 登录锁定标记，TTL 15min */
+    public static final String LOGIN_LOCK = "login:lock:";
+
+    /** MQ 消费幂等键，TTL 24h */
+    public static final String MSG_IDEM = "msg:idem:";
+
+    /** 借阅通知去重，避免同一记录同一场景重复发信 */
+    public static final String BORROW_NOTIFY = "borrow:notify:";
+
+    /** 列表缓存重建互斥锁，TTL 10s */
+    public static final String BOOK_LIST_REBUILD = "book:list:rebuild:";
+
+    /** 前台公告列表缓存前缀 */
+    public static final String NOTICE_FRONT = "notice:front:";
+
     public static String captcha(String uuid) {
         return CAPTCHA + uuid;
     }
@@ -60,5 +75,29 @@ public final class RedisKeys {
 
     public static String loginFail(String username) {
         return LOGIN_FAIL + username;
+    }
+
+    public static String loginLock(String username) {
+        return LOGIN_LOCK + username;
+    }
+
+    public static String messageIdem(String messageId) {
+        return MSG_IDEM + messageId;
+    }
+
+    public static String borrowNotify(Long recordId, String scene) {
+        return BORROW_NOTIFY + recordId + ":" + scene;
+    }
+
+    public static String bookListCache(String version, String normalizedQuery) {
+        return "book:list:v" + version + ":" + normalizedQuery;
+    }
+
+    public static String bookListRebuildLock(String cacheKey) {
+        return BOOK_LIST_REBUILD + cacheKey;
+    }
+
+    public static String noticeFront(int limit) {
+        return NOTICE_FRONT + limit;
     }
 }

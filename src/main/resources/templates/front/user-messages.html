@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('消息中心')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main class="container section">
+    <div class="page-head row-between">
+        <div>
+            <h1>消息中心</h1>
+            <p class="muted">
+                未读 <span th:text="${unreadCount}">0</span> 条，共
+                <span th:text="${page.total}">0</span> 条
+            </p>
+        </div>
+        <form th:action="@{/user/messages/read-all}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-ghost btn-sm">全部标为已读</button>
+        </form>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <div class="tabs">
+        <a th:href="@{/user/messages(unread=false)}"
+           th:classappend="${!unread} ? 'active'">全部消息</a>
+        <a th:href="@{/user/messages(unread=true)}"
+           th:classappend="${unread} ? 'active'">只看未读</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>标题</th>
+                <th>正文</th>
+                <th>时间</th>
+                <th>状态</th>
+                <th class="right">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${page.records}" th:classappend="${m.readFlag == 0} ? 'row-unread'">
+                <td th:text="${m.title}">标题</td>
+                <td class="muted" th:text="${m.content}">正文</td>
+                <td th:text="${#temporals.format(m.createTime, 'yyyy-MM-dd HH:mm')}">时间</td>
+                <td>
+                    <span class="badge" th:if="${m.readFlag == 0}">未读</span>
+                    <span class="muted" th:if="${m.readFlag != 0}">已读</span>
+                </td>
+                <td class="right">
+                    <form th:if="${m.readFlag == 0}"
+                          th:action="@{/user/messages/read/{id}(id=${m.id},unread=${unread})}"
+                          method="post" class="inline-form">
+                        <button type="submit" class="link-btn">标为已读</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="empty" th:if="${page.records.isEmpty()}">暂无消息</p>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

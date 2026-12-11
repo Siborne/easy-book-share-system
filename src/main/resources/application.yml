@@ -22,6 +22,11 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 10MB
+  rabbitmq:
+    listener:
+      simple:
+        # 消费异常不重回原队列，交由队列的 x-dead-letter-* 转入 book.dead.queue（T-906）
+        default-requeue-rejected: false
   mvc:
     hiddenmethod:
       filter:
@@ -46,6 +51,10 @@ upload:
   url-prefix: /upload/book/
   allow-ext: jpg,jpeg,png
   max-size: 5242880
+
+borrow:
+  # 逾期演示分钟数，仅 dev 配值；生产留空走 borrowDays（Q-14）
+  demo-due-minutes:
 
 logging:
   level:

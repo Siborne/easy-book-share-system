@@ -4,32 +4,62 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.bookshare.common.BizException;
+import com.example.bookshare.common.RedisKeys;
 import com.example.bookshare.mapper.NoticeMapper;
 import com.example.bookshare.model.dto.NoticeQueryDTO;
 import com.example.bookshare.model.dto.NoticeSaveDTO;
 import com.example.bookshare.model.entity.Notice;
+import com.example.bookshare.service.HomeCacheService;
 import com.example.bookshare.service.NoticeService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class NoticeServiceImpl implements NoticeService {
 
+    /** 前台公告列表缓存 TTL 5 分钟（T-1004）。 */
+    private static final Duration NOTICE_TTL = Duration.ofMinutes(5);
+
     private final NoticeMapper noticeMapper;
+    private final RedisTemplate<String, Object> redisTemplate;
+    private final HomeCacheService homeCacheService;
 
     @Override
+    @SuppressWarnings("unchecked")
     public List<Notice> latest(int limit) {
         int size = limit <= 0 ? 5 : Math.min(limit, 50);
-        return noticeMapper.selectPage(new Page<>(1, size),
+        String key = RedisKeys.noticeFront(size);
+        try {
+            Object cached = redisTemplate.opsForValue().get(key);
+            if (cached instanceof List) {
+                return (List<Notice>) cached;
+            }
+        } catch (RuntimeException e) {
+            log.warn("公告缓存读取失败，降级查库: {}", e.getMessage());
+        }
+        List<Notice> list = noticeMapper.selectPage(new Page<>(1, size),
                 new LambdaQueryWrapper<Notice>()
                         .eq(Notice::getStatus, 1)
                         .orderByDesc(Notice::getTopFlag)
                         .orderByDesc(Notice::getCreateTime)).getRecords();
+        try {
+            redisTemplate.opsForValue().set(key, list, NOTICE_TTL);
+        } catch (RuntimeException e) {
+            log.warn("公告缓存写入失败，忽略: {}", e.getMessage());
+        }
+        return list;
     }
 
     @Override
@@ -77,6 +107,7 @@ public class NoticeServiceImpl implements NoticeService {
             notice.setId(dto.getId());
             noticeMapper.updateById(notice);
         }
+        evictFrontCache();
     }
 
     @Override
@@ -85,6 +116,7 @@ public class NoticeServiceImpl implements NoticeService {
         if (noticeMapper.deleteById(id) == 0) {
             throw new BizException("公告不存在");
         }
+        evictFrontCache();
     }
 
     @Override
@@ -98,6 +130,28 @@ public class NoticeServiceImpl implements NoticeService {
         notice.setStatus(status);
         if (noticeMapper.updateById(notice) == 0) {
             throw new BizException("公告不存在");
+        }
+        evictFrontCache();
+    }
+
+    private void evictFrontCache() {
+        homeCacheService.evict();
+        try {
+            List<String> keys = new ArrayList<>();
+            ScanOptions options = ScanOptions.scanOptions()
+                    .match(RedisKeys.NOTICE_FRONT + "*")
+                    .count(100)
+                    .build();
+            try (Cursor<String> cursor = redisTemplate.scan(options)) {
+                while (cursor.hasNext()) {
+                    keys.add(cursor.next());
+                }
+            }
+            if (!keys.isEmpty()) {
+                redisTemplate.delete(keys);
+            }
+        } catch (RuntimeException e) {
+            log.warn("公告缓存清理失败，等待 TTL 过期: {}", e.getMessage());
         }
     }
 }

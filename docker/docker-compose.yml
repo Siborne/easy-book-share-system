@@ -33,6 +33,23 @@ services:
       timeout: 5s
       retries: 20
 
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: bookshare-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
   app:
     build:
       context: ..
@@ -41,6 +58,18 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/book_share?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_REDIS_HOST: redis
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      # 演示逾期时用 -e BORROW_DEMO_DUE_MINUTES=1 临时开启（Q-14），默认走图书借阅天数
+      BORROW_DEMO_DUE_MINUTES: ${BORROW_DEMO_DUE_MINUTES:-}
+      BOOK_VIEW_SYNC_INTERVAL_MS: ${BOOK_VIEW_SYNC_INTERVAL_MS:-300000}
+      BOOK_VIEW_SYNC_INITIAL_DELAY_MS: ${BOOK_VIEW_SYNC_INITIAL_DELAY_MS:-60000}
+      BOOK_HOT_SYNC_INTERVAL_MS: ${BOOK_HOT_SYNC_INTERVAL_MS:-1800000}
+      BOOK_HOT_SYNC_INITIAL_DELAY_MS: ${BOOK_HOT_SYNC_INITIAL_DELAY_MS:-120000}
+      BORROW_OVERDUE_SCAN_CRON: ${BORROW_OVERDUE_SCAN_CRON:-0 0 2 * * *}
+      BOOK_DEAD_MONITOR_INTERVAL_MS: ${BOOK_DEAD_MONITOR_INTERVAL_MS:-300000}
+      BOOK_DEAD_MONITOR_INITIAL_DELAY_MS: ${BOOK_DEAD_MONITOR_INITIAL_DELAY_MS:-60000}
       UPLOAD_DIR: /app/upload/book
     ports:
       - "8080:8080"
@@ -51,8 +80,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
 volumes:
   mysql-data:
   redis-data:
+  rabbitmq-data:
   upload-data:

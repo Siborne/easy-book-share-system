@@ -21,6 +21,14 @@ public interface BookService {
     IPage<BookListVO> page(BookQueryDTO query);
 
     /**
+     * 首页热门榜：优先读 Redis ZSet，Redis 不可用或为空时降级按浏览量查库（T-808）。
+     *
+     * @param limit 返回条数
+     * @return 已上架图书列表
+     */
+    java.util.List<BookListVO> hotBooks(int limit);
+
+    /**
      * 查询图书详情，待审核与拒绝状态仅所有者和管理员可见。
      *
      * @param id 图书主键

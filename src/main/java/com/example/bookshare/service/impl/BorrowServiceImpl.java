@@ -18,8 +18,11 @@ import com.example.bookshare.model.entity.Book;
 import com.example.bookshare.model.entity.BorrowRecord;
 import com.example.bookshare.model.entity.SysUser;
 import com.example.bookshare.model.vo.BorrowListVO;
+import com.example.bookshare.mq.BorrowNotifyPublisher;
 import com.example.bookshare.service.BorrowService;
+import com.example.bookshare.service.BookCacheService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +56,12 @@ public class BorrowServiceImpl implements BorrowService {
     private final BookMapper bookMapper;
     private final SysUserMapper sysUserMapper;
     private final StringRedisTemplate stringRedisTemplate;
+    private final BorrowNotifyPublisher notifyPublisher;
+    private final BookCacheService bookCacheService;
+
+    /** 逾期演示分钟数，未配置时为 null（Q-14）。 */
+    @Value("${borrow.demo-due-minutes:}")
+    private Integer demoDueMinutes;
 
     @Override
     public Long apply(BorrowApplyDTO dto, Long userId, boolean isAdmin) {
@@ -82,6 +91,7 @@ public class BorrowServiceImpl implements BorrowService {
         record.setApplyTime(LocalDateTime.now());
         record.setOverdueFlag(0);
         borrowRecordMapper.insert(record);
+        notifyPublisher.apply(record.getId(), record.getOwnerId());
         return record.getId();
     }
 
@@ -119,7 +129,10 @@ public class BorrowServiceImpl implements BorrowService {
             if (bookMapper.update(null, bookWrapper) == 0) {
                 throw new BizException("该图书状态已变更，无法通过申请");
             }
+            scheduleOverdue(recordId, record.getOwnerId());
+            bookCacheService.evictBook(record.getBookId());
         }
+        notifyPublisher.audit(recordId, record.getBorrowerId(), pass ? "pass" : "reject");
     }
 
     @Override
@@ -165,6 +178,8 @@ public class BorrowServiceImpl implements BorrowService {
             throw new BizException("该记录状态已变更，请刷新后重试");
         }
         releaseBook(record.getBookId());
+        bookCacheService.evictBook(record.getBookId());
+        notifyPublisher.audit(recordId, record.getBorrowerId(), "returned");
     }
 
     @Override
@@ -207,6 +222,7 @@ public class BorrowServiceImpl implements BorrowService {
             throw new BizException("该记录状态已变更，请刷新后重试");
         }
         releaseBook(record.getBookId());
+        bookCacheService.evictBook(record.getBookId());
     }
 
     @Override
@@ -226,6 +242,7 @@ public class BorrowServiceImpl implements BorrowService {
             throw new BizException("该记录已终结，无需关闭");
         }
         releaseBook(record.getBookId());
+        bookCacheService.evictBook(record.getBookId());
     }
 
     @Override
@@ -296,7 +313,21 @@ public class BorrowServiceImpl implements BorrowService {
         }
         Book book = bookMapper.selectById(record.getBookId());
         int days = book.getBorrowDays() == null ? 30 : book.getBorrowDays();
+        if (demoDueMinutes != null && demoDueMinutes > 0) {
+            return LocalDateTime.now().plusMinutes(demoDueMinutes);
+        }
         return LocalDateTime.now().plusDays(days);
+    }
+
+    /**
+     * 借阅通过后投递延迟消息，到期由 broker 转进逾期队列。
+     */
+    private void scheduleOverdue(Long recordId, Long ownerId) {
+        if (demoDueMinutes == null || demoDueMinutes <= 0) {
+            return;
+        }
+        long delayMs = Duration.ofMinutes(demoDueMinutes).toMillis();
+        notifyPublisher.overdue(recordId, ownerId, delayMs);
     }
 
     private void releaseBook(Long bookId) {

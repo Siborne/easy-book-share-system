@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.bookshare.common.BizException;
+import com.example.bookshare.common.RedisKeys;
 import com.example.bookshare.common.enums.BookMode;
 import com.example.bookshare.common.enums.BookStatus;
 import com.example.bookshare.model.dto.BookQueryDTO;
@@ -16,15 +17,22 @@ import com.example.bookshare.mapper.BorrowRecordMapper;
 import com.example.bookshare.security.SecurityUtils;
 import com.example.bookshare.model.vo.BookDetailVO;
 import com.example.bookshare.model.vo.BookListVO;
+import com.example.bookshare.service.BookCacheService;
+import com.example.bookshare.service.BookListCacheService;
 import com.example.bookshare.service.BookService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BookServiceImpl implements BookService {
@@ -34,20 +42,52 @@ public class BookServiceImpl implements BookService {
 
     private final BookMapper bookMapper;
     private final BorrowRecordMapper borrowRecordMapper;
+    private final StringRedisTemplate stringRedisTemplate;
+    private final BookCacheService bookCacheService;
+    private final BookListCacheService bookListCacheService;
 
     public IPage<BookListVO> page(BookQueryDTO q) {
+        IPage<BookListVO> cached = bookListCacheService.get(q);
+        if (cached != null) {
+            return cached;
+        }
         Page<BookListVO> page = new Page<>(q.safePage(), q.safeSize());
-        return bookMapper.selectBookPage(page, q);
+        IPage<BookListVO> result = bookMapper.selectBookPage(page, q);
+        bookListCacheService.put(q, result);
+        return result;
+    }
+
+    @Override
+    public List<BookListVO> hotBooks(int limit) {
+        int size = Math.min(Math.max(limit, 1), 20);
+        try {
+            Set<String> ids = stringRedisTemplate.opsForZSet()
+                    .reverseRange(RedisKeys.BOOK_HOT_RANK, 0, size - 1);
+            if (ids != null && !ids.isEmpty()) {
+                List<Long> bookIds = ids.stream().map(Long::valueOf).collect(java.util.stream.Collectors.toList());
+                List<BookListVO> list = bookMapper.selectHotByIds(bookIds);
+                if (list != null && !list.isEmpty()) {
+                    java.util.Map<Long, BookListVO> byId = list.stream()
+                            .collect(java.util.stream.Collectors.toMap(BookListVO::getId, v -> v, (a, b) -> a));
+                    return bookIds.stream().map(byId::get).filter(Objects::nonNull)
+                            .collect(java.util.stream.Collectors.toList());
+                }
+            }
+        } catch (RuntimeException e) {
+            log.warn("热门榜读取失败，降级查库", e);
+        }
+        BookQueryDTO fallback = new BookQueryDTO();
+        fallback.setStatus(BookStatus.AVAILABLE.getCode());
+        fallback.setSort("hot");
+        fallback.setSize(size);
+        return bookMapper.selectBookPage(new Page<>(1, size), fallback).getRecords();
     }
 
     public BookDetailVO detail(Long id) {
         if (id == null || id <= 0) {
             throw new BizException("图书不存在");
         }
-        BookDetailVO vo = bookMapper.selectDetailById(id);
-        if (vo == null) {
-            throw new BizException("图书不存在");
-        }
+        BookDetailVO vo = bookCacheService.getDetail(id, () -> bookMapper.selectDetailById(id));
         // 待审核/被拒绝的图书仅所有者与管理员可见（BR-07）
         Integer status = vo.getStatus();
         if (status != null && (status == BookStatus.PENDING.getCode()
@@ -69,6 +109,8 @@ public class BookServiceImpl implements BookService {
         book.setViewCount(0);
         book.setFavoriteCount(0);
         bookMapper.insert(book);
+        bookListCacheService.bumpVersion();
+        bookCacheService.evictHome();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -90,6 +132,7 @@ public class BookServiceImpl implements BookService {
             book.setAuditRemark(null);
         }
         bookMapper.updateById(book);
+        bookCacheService.evictBook(book.getId());
     }
 
     /**
@@ -113,6 +156,7 @@ public class BookServiceImpl implements BookService {
         if (rows == 0) {
             throw new BizException("该图书状态已变更，请刷新后重试");
         }
+        bookCacheService.evictBook(bookId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -132,6 +176,7 @@ public class BookServiceImpl implements BookService {
         if (bookMapper.update(null, wrapper) == 0) {
             throw new BizException("该图书状态已变更，请刷新后重试");
         }
+        bookCacheService.evictBook(bookId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -142,6 +187,7 @@ public class BookServiceImpl implements BookService {
             throw new BizException("该图书存在进行中的借阅，无法删除");
         }
         bookMapper.deleteById(bookId);
+        bookCacheService.evictBook(bookId);
     }
 
     public Book requireBook(Long bookId) {

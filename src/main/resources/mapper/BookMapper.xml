@@ -76,4 +76,36 @@
           AND b.deleted = 0
     </select>
 
+    <!-- 热门榜补全：按 ZSet 传入的主键集合取已上架图书，排序在 Service 层按 Redis 顺序重排 -->
+    <select id="selectHotByIds" resultType="com.example.bookshare.model.vo.BookListVO">
+        SELECT b.id,
+               b.title,
+               b.author,
+               b.cover_path,
+               b.mode,
+               b.status,
+               b.view_count,
+               b.favorite_count,
+               b.create_time,
+               c.name AS category_name,
+               u.nickname AS owner_name
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        LEFT JOIN sys_user u ON u.id = b.owner_id
+        WHERE b.deleted = 0
+          AND b.status = 1
+          AND b.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 浏览量回写：单条 SQL 原子累加，避免读改写丢失并发增量（T-1005） -->
+    <update id="incrViewCount">
+        UPDATE book
+        SET view_count = view_count + #{delta}
+        WHERE deleted = 0
+          AND id = #{bookId}
+    </update>
+
 </mapper>

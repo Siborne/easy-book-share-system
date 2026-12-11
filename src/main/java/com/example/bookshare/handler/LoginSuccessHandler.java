@@ -2,6 +2,7 @@ package com.example.bookshare.handler;
 
 import com.example.bookshare.common.RedisKeys;
 import com.example.bookshare.security.LoginUser;
+import com.example.bookshare.security.LoginAttemptService;
 import com.example.bookshare.service.MenuService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -23,6 +24,7 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
 
     private final MenuService menuService;
     private final StringRedisTemplate stringRedisTemplate;
+    private final LoginAttemptService loginAttemptService;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
@@ -31,6 +33,7 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
         request.getSession().setAttribute("menus", menuService.buildNav(user));
         request.getSession().setAttribute("loginUser", user);
         stringRedisTemplate.delete(RedisKeys.loginFail(user.getUsername()));
+        loginAttemptService.clear(user.getUsername());
         super.onAuthenticationSuccess(request, response, authentication);
     }
 }

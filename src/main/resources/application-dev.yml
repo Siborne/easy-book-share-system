@@ -31,3 +31,7 @@ mybatis-plus:
 logging:
   level:
     com.example.bookshare: debug
+
+borrow:
+  # 演示模式：需要演示逾期时用环境变量覆盖为 1（Q-14），默认走图书自身借阅天数
+  demo-due-minutes: ${BORROW_DEMO_DUE_MINUTES:}

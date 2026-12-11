@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookshare.mapper.ChartMapper">
+
+    <select id="selectCategoryDistribution" resultType="com.example.bookshare.model.vo.ChartItemVO">
+        SELECT c.name AS name, COUNT(b.id) AS value
+        FROM book_category c
+        LEFT JOIN book b ON b.category_id = c.id AND b.deleted = 0 AND b.status = 1
+        GROUP BY c.id, c.name
+        ORDER BY value DESC, c.id
+    </select>
+
+    <select id="selectMonthlyTrend" resultType="com.example.bookshare.model.vo.ChartItemVO">
+        SELECT DATE_FORMAT(create_time, '%Y-%m') AS name, COUNT(*) AS value
+        FROM book
+        WHERE deleted = 0
+          AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL #{months} MONTH)
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m')
+        ORDER BY name
+    </select>
+
+    <select id="selectHotTop" resultType="com.example.bookshare.model.vo.ChartItemVO">
+        SELECT title AS name, view_count AS value
+        FROM book
+        WHERE deleted = 0
+          AND status = 1
+        ORDER BY view_count DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectBookStatus" resultType="com.example.bookshare.model.vo.ChartItemVO">
+        SELECT CASE status
+                   WHEN 0 THEN '待审核'
+                   WHEN 1 THEN '可借'
+                   WHEN 2 THEN '已借出'
+                   WHEN 3 THEN '已下架'
+                   WHEN 4 THEN '审核拒绝'
+                   ELSE '未知'
+               END AS name,
+               COUNT(*) AS value
+        FROM book
+        WHERE deleted = 0
+        GROUP BY status
+        ORDER BY status
+    </select>
+
+    <select id="selectBorrowStatus" resultType="com.example.bookshare.model.vo.ChartItemVO">
+        SELECT CASE status
+                   WHEN 0 THEN '待审核'
+                   WHEN 1 THEN '借出中'
+                   WHEN 2 THEN '待确认归还'
+                   WHEN 3 THEN '已完成'
+                   WHEN 4 THEN '已拒绝'
+                   WHEN 5 THEN '已取消'
+                   WHEN 6 THEN '已逾期'
+                   ELSE '未知'
+               END AS name,
+               COUNT(*) AS value
+        FROM borrow_record
+        WHERE deleted = 0
+        GROUP BY status
+        ORDER BY status
+    </select>
+
+</mapper>
