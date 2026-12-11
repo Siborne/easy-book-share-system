@@ -1,48 +1,62 @@
 # 项目长期记忆
 
 ## 项目
-- 名称：图书漂流与借阅共享系统（`book-share`），路径 `D:\Siborne\book-drifting-sharing-system`
-- 定位：课程设计，单体分层 + Thymeleaf；文档见 `docs/01~04`
-- 代码状态：0 行，阶段 3（T-301）起才写 Java
+- 名称：图书漂流与借阅共享系统（`book-share`），路径 `S:\Sto-box\700-project\book-share-system`
+- 远端：`https://github.com/Siborne/easy-book-share-system.git`，分支 `main`，MIT 许可
+- 定位：课程设计，单体分层 + Thymeleaf；文档见 `docs/01~05`，进度以 `docs/04` 为准
+- 代码状态：主链路已落地，阶段 9 消息链路、阶段 10 缓存与图表均已联调通过
 
-## 环境（机房，2026-12 实测）
-- JDK：`C:\Program Files\Java\jdk-11`（PATH 默认是 21，必须用 `scripts/00-env.bat` 前置）
-- Maven 3.8.8；MySQL 8.0.25 `root/123456`，库 `book_share`
-- Redis 5.0.14.1：`D:\Siborne\redis`，6379，无密码，用 `01-start-redis.bat` 启停
-- RabbitMQ：**未安装**，本期延期；阶段 9 前不要引入 `spring-boot-starter-amqp`
-- 上传目录：`D:\Siborne\upload\book`（项目外，勿改回项目内）
-- 无 Docker；Docker 方案见 docs/04 附录 E
+## 环境（2026-12-11 实测，Docker 统一）
+- JDK 11 编译；Maven 3.8.x；Checkstyle 绑在 `validate`
+- 全部依赖由 `docker/docker-compose.yml` 提供，项目名 `book-share`：
+  - `bookshare-mysql` MySQL 8.0，`root/123456`，库 `book_share`，3306
+  - `bookshare-redis` Redis 7，6379，无密码
+  - `bookshare-rabbitmq` RabbitMQ 3.12，`guest/guest`，5672 / 管理台 15672
+  - `bookshare-app` 应用，8080，上传目录挂载为 `/app/upload/book`
+- 启动：先 `mvn -q -DskipTests package`，再 `docker compose -p book-share -f docker/docker-compose.yml up -d --build app`
+  （Dockerfile 直接 COPY `target/book-share-1.0.0.jar`，不先打包会跑旧代码）
+- 逾期演示：`BORROW_DEMO_DUE_MINUTES=1` 仅临时开启，默认空走图书借阅天数（Q-14）
 
 ## 约定
 - `sql/schema.sql` 是破坏性重建（DROP+CREATE）；`sql/data.sql` 用 INSERT IGNORE，可重复执行
 - 全库不建外键，完整性由 Service 保证
 - 菜单：`sys_menu.type` 0目录/1菜单/2按钮；导航只渲染 type IN (0,1)
 - 权限标识细粒度：`sys:user`/`sys:role`/`sys:menu`
-- 所有脚本集中在 `scripts/`，改完执行 `05-backup-scripts.bat` 快照
-- Windows `.bat` 保持纯 ASCII（中文+chcp 会导致 cmd 解析错位）
+- 验证脚本集中在 `scripts/`，统一 `pwsh -File scripts\verify-*.ps1`
+- 含中文字面量的 `.ps1` 必须 UTF-8 带 BOM，否则 PowerShell 5.1 解析报错
 
 ## 代码结构（2026-12-11 重构后，以此为准）
 ```
 com.example.bookshare
 ├─ common（Result/ResultCode/BizException/RedisKeys + enums）
-├─ config（Security/MybatisPlus/Redis/WebMvc）
-├─ mapper（14）
+├─ config（Security/MybatisPlus/Redis/WebMvc/Cache/Rabbit）
+├─ controller（含 controller/admin）
+├─ filter（CaptchaFilter、LoginLockFilter）
+├─ handler（异常与登录成功/失败）
+├─ mapper
 ├─ model/{entity,dto,vo}
-├─ security（仅 LoginUser、SecurityUtils）
-├─ service（7 接口）+ service/impl（7 实现）
+├─ mq（生产者、消费者、消息信封）
+├─ security（LoginUser、SecurityUtils、LoginAttemptService）
+├─ service（接口）+ service/impl（实现）
+├─ task（浏览量回写、热门榜校正、逾期扫描、死信监控）
 ├─ util（FileUtils）
-└─ web/{controller,controller/admin,filter,handler}
 ```
+- 表现层不设 `web` 聚合包：Google Java Style 只约束包名格式，不要求该包；已按此重构并回归
 - 规范：`docs/05-架构与开发规范.md`；Checkstyle 绑在 `validate`，违规即构建失败
 - Service 必须接口 + impl；Controller 只依赖接口，不碰 Mapper
 - 新增 VO 时 Mapper XML 的 `resultType` 要写 `com.example.bookshare.model.vo.XxxVO`
 
 ## 进度
-- 129 条任务，已完成 36 条（27.9%）
-- 已交付：环境/DB、工程骨架、认证与动态菜单、图书发布-上传-列表-详情-编辑-审核-下架-删除、分类管理
-- 未实现（占位页）：看板、用户/角色/菜单、公告、借阅、书评管理、我的借阅/收藏/消息
-- 待确认阻断项：Q-04（漂流状态编码）、Q-05（管理员能否申请借阅）
-- 下一步：T-006 Git → 借阅模块（需先定 Q-04/Q-05）→ 后台账号体系与公告
+- 129 条任务，唯一进度来源 `docs/04-开发计划与任务清单.md`
+- 已交付：环境/DB、骨架、认证与动态菜单、图书全链路、分类/公告、后台账号体系、借阅与漂流、收藏书评、MQ 通知、数据看板
+- 已通过的联调脚本（2026-12-11 21:00 复跑）：`verify-regression.ps1`（56 项冒烟）、
+  `verify-admin-flow.ps1`（31 项）、`verify-borrow-flow.ps1`（26 项）、`verify-favorite-flow.ps1`（11 项）、
+  `verify-review-flow.ps1`（35 项）、`verify-mq-flow.ps1`（34 项）、`verify-dashboard.ps1`（25 项）、
+  `verify-cache.ps1`（29 项）、`verify-auth-lock.ps1`（18 项）、`verify-overdue-scan.ps1`（6 项）、
+  `verify-dead-letter.ps1`（5 项）
+- 当前 88/129（68.2%）；阶段 0~10 除 T-001、T-101~T-106、T-108、T-201、T-204~T-210、T-610、T-611 外均已勾选
+- 未完成：阶段 11 测试（T-1101~T-1113）、阶段 12 交付（T-1201~T-1210）
+- 下一步：单测与安全/性能验证 → 部署手册、README、验收材料
 
 ## 开发坑（已验证）
 - Boot 2.7.18 的 MySQL 驱动坐标是 `com.mysql:mysql-connector-j`
@@ -51,6 +65,12 @@ com.example.bookshare
 - `#fields` 只能在 `th:object` 表单内使用
 - `@RestController` 的异常需单独按类型分流，不能只靠 `X-Requested-With`
 - 动态菜单必须走 `sys_role_menu`，管理员也不做例外
+- PowerShell 5.1：curl 响应体先落文件再按 UTF-8 读；中文表单值用 `--data-urlencode name@file`
+- 延迟队列用消息级 TTL + 死信转发，未装 delayed-message 插件；验证逾期直接向 `book.delay` 投 5 秒 TTL 消息
+- 同一路由不能同时存在占位控制器与真实控制器，Spring 启动即报映射冲突
+- 死信队列只监控不消费：`DeadLetterMonitorTask` 读深度写错误日志，消息保留供管理台/Shovel 重放；`default-requeue-rejected: false` 保证异常不重回原队列
+- `verify-mq-flow.ps1` 的浏览量断言必须按 `type='VIEW'` 统计，否则异步借阅通知会干扰 `message_log` 总数
+- 定时任务间隔都可用环境变量覆盖（`BOOK_VIEW_SYNC_*`、`BOOK_HOT_SYNC_*`、`BORROW_OVERDUE_SCAN_CRON`、`BOOK_DEAD_MONITOR_*`），验证脚本临时调短后必须恢复默认并重建 app
 
 ## 已知文档缺陷
 - `docs/03` §5.4 的 BCrypt 哈希不匹配 `123456`，已替换（见 docs/04 附录 D）

@@ -8,12 +8,12 @@
 | 项目 | 内容 |
 |------|------|
 | 项目目标 | 图书漂流与借阅共享系统（课程设计）。用户发布图书并选择借阅或漂流模式，他人申请借阅，管理员审核图书并监管借阅，形成发布、审核、借阅、归还、评价的闭环。 |
-| 技术栈 / 运行时 | Java 11、Spring Boot 2.7.18（Web / Security 5.7 / Validation / Data Redis）、Thymeleaf、MyBatis-Plus 3.5.3.2、MySQL 8.0、Redis 5+、Maven。不引入 JSP、Jakarta、Spring Security 6。 |
+| 技术栈 / 运行时 | Java 11、Spring Boot 2.7.18（Web / Security 5.7 / Validation / Data Redis / AMQP）、Thymeleaf、MyBatis-Plus 3.5.3.2、MySQL 8.0、Redis 7、RabbitMQ 3.12、Maven。不引入 JSP、Jakarta、Spring Security 6。 |
 | 包管理器 | Maven（`pom.xml`）。 |
 | 安装依赖 | `mvn -q -DskipTests package`（首次需联网下载依赖）。 |
-| 本地开发 | 先启动 MySQL 与 Redis，再 `mvn spring-boot:run`；访问 `http://localhost:8080`。 |
+| 本地开发 | 先 `mvn -q -DskipTests package`，再 `docker compose -p book-share -f docker/docker-compose.yml up -d --build`。`Dockerfile` 只 `COPY target/book-share-1.0.0.jar`，不负责打包；跳过 package 会构建失败或跑旧代码。启动 MySQL、Redis、RabbitMQ 与应用后访问 `http://localhost:8080`。 |
 | 类型检查 | 未配置独立命令；由 `mvn -q clean compile` 的 javac 检查代替。 |
-| 单元测试（全部） | `mvn test`（当前 `src/test` 不存在，尚无测试代码）。 |
+| 单元测试（全部） | `mvn test`（当前 `src/test` 不存在，阶段 11 开始补）。 |
 | 单元测试（单文件） | `mvn test -Dtest=XxxTest`。 |
 | 单元测试（单用例） | `mvn test -Dtest=XxxTest#method`。 |
 | Lint（单文件） | 未配置单文件检查；运行 `mvn checkstyle:check` 做全量检查。 |
@@ -22,11 +22,11 @@
 | 构建 | `mvn -q -DskipTests package`，产物 `target/book-share-1.0.0.jar`。 |
 | 单模块 / 单包构建 | 未配置（单模块工程）。 |
 | 生成 / 迁移 | 未配置 ORM 生成；库表变更手写 SQL，并同步 `sql/schema.sql`、实体与 Mapper。 |
-| 入口与核心目录 | `src/main/java/com/example/bookshare/` 按 `common`、`config`、`mapper`、`model.{entity,dto,vo}`、`security`、`service`（+`impl`）、`util`、`controller`、`filter`、`handler` 分层；`src/main/resources/` 含 `templates/`、`static/`、`mapper/`、`application*.yml`；`docs/` 放需求、技术方案、开发台账与规范；`sql/` 放建表与初始化数据；`scripts/` 放 Windows 脚本。 |
+| 入口与核心目录 | `src/main/java/com/example/bookshare/` 按 `common`、`config`、`mapper`、`model.{entity,dto,vo}`、`security`、`service`（+`impl`）、`util`、`controller`（含 `controller.admin`）、`filter`、`handler`、`mq`、`task` 分层；`src/main/resources/` 含 `templates/`、`static/`、`mapper/`、`application*.yml`；`docs/` 放需求、技术方案、开发台账与规范；`sql/` 放建表与初始化数据；`scripts/` 放验证脚本；`docker/` 放镜像与编排。 |
 | 代码风格 | 4 空格缩进，K&R 大括号，`if/for/while` 必带大括号，行宽 120；类名 UpperCamel，方法 lowerCamel，常量 UPPER_SNAKE；时间统一 `java.time`，禁止 `java.util.Date`；Checkstyle 在 Maven `validate` 阶段强制执行。 |
-| 禁止事项 | 不提交密钥、token、`application-local.yml`、`application-prod.yml`、`target/`、`scripts/_backup/`；不跳过 Checkstyle（禁用 `-Dcheckstyle.skip`）；不引入 `spring-boot-starter-amqp`（RabbitMQ 本期延期，见 `docs/04` 决策 D-05）；不手改 `target/`。 |
-| 运行依赖 | MySQL `book_share`（127.0.0.1:3306）与 Redis（127.0.0.1:6379，无密码）。 |
-| 测试入口 | `src/test/java/`，与主代码同包结构；本仓库当前无测试，新增测试按此约定放置。 |
+| 禁止事项 | 不提交密钥、token、`application-local.yml`、`application-prod.yml`、`target/`、`scripts/_backup/`；不跳过 Checkstyle（禁用 `-Dcheckstyle.skip`）；不手改 `target/`；不恢复已删除的 `web` 聚合包（见 `docs/04` 附录 H）；不给 `book.dead.queue` 加自动消费或自动清空逻辑（T-906 要求保留原始报文）。 |
+| 运行依赖 | MySQL `book_share`（127.0.0.1:3306，root/123456）、Redis（127.0.0.1:6379，无密码）、RabbitMQ（127.0.0.1:5672，guest/guest，管理台 15672）。全部由 compose 提供。 |
+| 测试入口 | `src/test/java/`，与主代码同包结构；阶段 11 起新增测试按此约定放置。 |
 | 测试框架 | Spring Boot Test + JUnit 5（`spring-boot-starter-test`）+ Spring Security Test。 |
 | 文档 | 需求与业务分析见 `docs/01`、`docs/02`；建表与关键代码见 `docs/03`；开发台账（任务、决策、验证证据）见 `docs/04`；架构与编码规范见 `docs/05`。 |
 
@@ -43,17 +43,22 @@
 - 分层只能自上而下：`controller → service → mapper → model`。Controller 只依赖 Service 接口，不注入 Mapper；事务只写在 `service.impl`，且必须 `@Transactional(rollbackFor = Exception.class)`；状态流转一律"条件更新 + 判断影响行数"，禁止先查后改。
 - 新增 Service 必须"接口在 `service`、实现在 `service.impl`"；新增 VO 时，Mapper XML 的 `resultType` 写全限定名。
 - `sql/schema.sql` 是破坏性重建（DROP+CREATE），只能在初始化或重置演示数据时执行；`sql/data.sql` 用 `INSERT IGNORE`，可重复执行。执行前先确认，执行后启动应用验证。
-- `PlaceholderController` 是临时脚手架，实现一个模块就删一条对应映射，避免与真实控制器抢路由。
-- 数据库口令只允许出现在 `application-dev.yml`（本地教学环境）；生产凭据走环境变量或 `application-prod.yml`（不入库）。
+- 占位页脚手架已全部下线：`PlaceholderController` 与 `placeholder.html` 已删除，新增页面直接写真实控制器，不要再恢复占位路由。
+- 表现层不设聚合包：`controller`、`filter`、`handler` 直接位于顶层包，由组件扫描发现，`CaptchaFilter` 在 `SecurityConfig` 中显式注册。Google Java Style 只约束包名格式，不要求 `web` 包，因此不再恢复。
+- MQ 拓扑统一在 `config.RabbitConfig` 声明；生产者在 `service.impl` 内调用，消费者放 `mq` 包；消息体只放业务主键与必要快照，消费端按主键重新查库。
+- 站内信写入必须带 `messageId`，重复投递由 `uk_message_id` 与 Redis 幂等键双重兜底；浏览量消息只计数，不写 `message_log`（Q-09）。
+- 数据库口令只允许出现在 `application-dev.yml` 与 compose 环境变量（本地教学环境）；生产凭据走环境变量或 `application-prod.yml`（不入库）。
 - 踩坑后把结论补进 `docs/04` 的附录或 `.workbuddy/memory/MEMORY.md`，同时修正过时的规则，不要只加不减。
 
 ### 0.2 当前状态（2026-12-11）
 
-- 完成度 36/129（27.9%）：环境与建库、工程骨架、注册登录验证码、动态菜单、图书发布/上传/列表/详情/编辑/审核/下架/删除、分类管理已可用。
-- 未实现：借阅与漂流（阶段 7，0%）、收藏与书评、公告、用户/角色/菜单管理、数据看板；消息通知（阶段 9）因无 RabbitMQ 整体阻塞。
-- 两个阻断级待确认项 Q-04（漂流状态编码）、Q-05（管理员能否申请借阅）没有结论前，不开始借阅模块。
-- 当前工作区没有本地 MySQL/Redis，`application.yml` 的 `upload.dir` 与 `scripts/00-env.bat` 仍指向原开发机路径；换机后先调整路径，再启动应用。
-- 本仓库当前没有自动化测试，回归依靠 `scripts/verify-flow.sh` 与手工验证；新增业务逻辑时补对应单测。
+- 进度以 `docs/04-开发计划与任务清单.md` 为唯一来源，勾选必须带日期与证据，不在本文件重复数字。
+- 已交付：环境与建库、工程骨架、认证与动态菜单、记住我/退出、登录失败锁定、图书主链路、分类与公告、后台用户/角色/菜单、借阅与漂流主链路、收藏与书评留言、站内信与 RabbitMQ 通知、逾期兜底扫描、死信监控、数据看板、多级缓存与浏览量定时回写。
+- 环境已统一到 Docker：MySQL、Redis、RabbitMQ、应用在同一 compose 网络内，容器名 `bookshare-*`。
+- MQ 关键口径：异常消息进 `book.dead.queue` 后保留、不自动 ACK、不自动清空；`DeadLetterMonitorTask` 只读队列深度并写错误日志，重放走管理台或 Shovel。
+- 缓存关键口径：浏览量只计数不写 `message_log`；`ViewCountSyncTask` 定时回写并删除 Redis 增量键；`HotRankSyncTask` 定期按 `view_count + 3 × favorite_count` 校正 ZSet。
+- 回归脚本：`scripts/verify-regression.ps1`、`verify-borrow-flow.ps1`、`verify-admin-flow.ps1`、`verify-favorite-flow.ps1`、`verify-review-flow.ps1`、`verify-cache.ps1`、`verify-dashboard.ps1`、`verify-mq-flow.ps1`、`verify-auth-lock.ps1`、`verify-overdue-scan.ps1`、`verify-dead-letter.ps1`；新增模块按同样格式补脚本。
+- 自动化测试从阶段 11 开始补；在此之前，代码改动至少通过编译、Checkstyle 与对应验证脚本。
 
 ## 1. 开工前：先想清楚
 
@@ -114,7 +119,7 @@
 - 没做到的事，不要说成已经做到。
 - 用户看得见的结果才算数，只有计划或进度汇报不算完成。
 
-本仓库当前没有自动化测试。代码类改动的验证是：`mvn -q clean compile` 通过、`mvn checkstyle:check` 零违规，并在 `docs/04` 对应任务的「验证结果」填写证据；能启动应用时再补页面或接口的手工验证。
+代码类改动的验证是：`mvn -q clean compile` 通过、`mvn checkstyle:check` 零违规、跑对应 `scripts/verify-*.ps1`，并在 `docs/04` 对应任务的「验证结果」填写结论、日期与证据。只写了代码但没跑验证的任务不勾选。
 
 如果验证失败，先判断是代码问题、配置问题还是环境问题。不要为了让检查变绿而删测试、跳过 Checkstyle 或放宽断言。
 
