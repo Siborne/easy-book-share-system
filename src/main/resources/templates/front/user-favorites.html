@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('我的收藏')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main class="container section">
+    <div class="page-head row-between">
+        <div>
+            <h1>我的收藏</h1>
+            <p class="muted">共 <span th:text="${page.total}">0</span> 本</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/book/list}">去图书广场</a>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <div class="table-wrap" th:if="${!page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>图书</th>
+                <th>分类</th>
+                <th>模式</th>
+                <th>状态</th>
+                <th>收藏时间</th>
+                <th class="right">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${page.records}">
+                <td>
+                    <div class="cell-book">
+                        <div class="thumb" th:replace="~{fragments/cover :: cover(${f.coverPath}, ${f.title})}"></div>
+                        <div>
+                            <a class="cell-title" th:href="@{/book/detail/{id}(id=${f.bookId})}"
+                               th:text="${f.title}">书名</a>
+                            <div class="muted small"
+                                 th:text="${f.author != null and f.author != '' ? f.author : '佚名'}">作者</div>
+                        </div>
+                    </div>
+                </td>
+                <td th:text="${f.categoryName}">分类</td>
+                <td th:text="${T(com.example.bookshare.common.enums.BookMode).descOf(f.mode)}">模式</td>
+                <td>
+                    <span class="tag" th:classappend="${' tag-s' + f.status}"
+                          th:text="${T(com.example.bookshare.common.enums.BookStatus).descOf(f.status)}">状态</span>
+                </td>
+                <td class="small" th:text="${#temporals.format(f.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td class="right">
+                    <form class="inline-form" th:action="@{/user/favorites/toggle/{id}(id=${f.bookId})}"
+                          method="post" onsubmit="return confirm('取消收藏这本书？')">
+                        <button class="btn btn-ghost btn-sm" type="submit">取消收藏</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${page.records.isEmpty()}">
+        还没有收藏。在图书详情页点击"收藏"即可加入这里。
+    </div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

@@ -53,6 +53,12 @@
                 <a sec:authorize="!isAuthenticated()" class="btn btn-primary"
                    th:href="@{/login(redirect=${'/book/detail/' + book.id})}">登录后申请</a>
 
+                <form sec:authorize="isAuthenticated()" class="inline-form"
+                      th:action="@{/user/favorites/toggle/{id}(id=${book.id})}" method="post">
+                    <button class="btn btn-ghost" type="submit"
+                            th:text="${favorited ? '取消收藏' : '收藏'}">收藏</button>
+                </form>
+
                 <a sec:authorize="isAuthenticated()" th:if="${isOwner and book.status != 2}"
                    class="btn btn-primary" th:href="@{/book/edit/{id}(id=${book.id})}">编辑图书</a>
 

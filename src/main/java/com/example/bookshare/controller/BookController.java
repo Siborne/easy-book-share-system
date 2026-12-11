@@ -7,6 +7,7 @@ import com.example.bookshare.model.entity.Book;
 import com.example.bookshare.model.vo.BookDetailVO;
 import com.example.bookshare.service.BookService;
 import com.example.bookshare.service.CategoryService;
+import com.example.bookshare.service.FavoriteService;
 import com.example.bookshare.service.FileService;
 import com.example.bookshare.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,7 @@ public class BookController {
 
     private final BookService bookService;
     private final CategoryService categoryService;
+    private final FavoriteService favoriteService;
     private final FileService fileService;
 
     @GetMapping("/list")
@@ -53,6 +55,8 @@ public class BookController {
         model.addAttribute("isOwner", SecurityUtils.isLogin()
                 && vo.getOwnerId() != null
                 && vo.getOwnerId().equals(SecurityUtils.userId()));
+        model.addAttribute("favorited", favoriteService.isFavorited(id, SecurityUtils.isLogin()
+                ? SecurityUtils.userId() : null));
         return "front/book-detail";
     }
 

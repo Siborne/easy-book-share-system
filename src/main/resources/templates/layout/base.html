@@ -22,6 +22,7 @@
             <a th:href="@{/book/list}">图书广场</a>
             <a sec:authorize="isAuthenticated()" th:href="@{/book/publish}">发布图书</a>
             <a sec:authorize="isAuthenticated()" th:href="@{/user/books}">我的图书</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/user/favorites}">我的收藏</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/books}">管理后台</a>
         </nav>
         <div class="nav-user">
