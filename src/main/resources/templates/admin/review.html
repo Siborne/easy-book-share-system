@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('书评留言管理')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+<div th:replace="~{layout/base :: adminNav}"></div>
+
+<main class="container section">
+    <div class="page-head">
+        <h1>书评留言管理</h1>
+        <p class="muted">隐藏后前台不再展示，数据保留可恢复。</p>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <div class="tabs">
+        <a th:href="@{/admin/review(tab='review')}"
+           th:classappend="${tab == 'review'} ? 'active'">书评</a>
+        <a th:href="@{/admin/review(tab='message')}"
+           th:classappend="${tab == 'message'} ? 'active'">留言</a>
+    </div>
+
+    <form class="filter-bar" th:action="@{/admin/review}" method="get">
+        <input type="hidden" name="tab" th:value="${tab}">
+        <input type="text" name="keyword" th:value="${keyword}" maxlength="50" placeholder="按书名搜索">
+        <button class="btn btn-primary" type="submit">筛选</button>
+    </form>
+
+    <div class="table-wrap" th:if="${tab == 'review' and !page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>图书</th>
+                <th>读者</th>
+                <th>评分</th>
+                <th>内容</th>
+                <th>状态</th>
+                <th>时间</th>
+                <th class="right">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${page.records}">
+                <td>
+                    <a class="cell-title" th:href="@{/book/detail/{id}(id=${r.bookId})}"
+                       th:text="${r.bookTitle}">书名</a>
+                </td>
+                <td th:text="${r.userName}">读者</td>
+                <td th:text="${r.rating}">5</td>
+                <td class="small" th:text="${r.content != null and r.content != '' ? r.content : '—'}">内容</td>
+                <td>
+                    <span class="tag" th:classappend="${r.status == 1} ? ' tag-s1' : ' tag-s3'"
+                          th:text="${r.status == 1 ? '正常' : '已隐藏'}">正常</span>
+                </td>
+                <td class="small" th:text="${#temporals.format(r.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td class="right">
+                    <form class="inline-form" th:action="@{/admin/review/status/{id}(id=${r.id})}" method="post">
+                        <input type="hidden" name="status" th:value="${r.status == 1 ? 0 : 1}">
+                        <button class="btn btn-ghost btn-sm" type="submit"
+                                th:text="${r.status == 1 ? '隐藏' : '恢复'}">隐藏</button>
+                    </form>
+                    <form class="inline-form" th:action="@{/admin/review/delete/{id}(id=${r.id})}"
+                          method="post" onsubmit="return confirm('确认删除这条书评？')">
+                        <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-wrap" th:if="${tab == 'message' and !page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>图书</th>
+                <th>留言者</th>
+                <th>内容</th>
+                <th>时间</th>
+                <th class="right">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${page.records}">
+                <td>
+                    <a class="cell-title" th:href="@{/book/detail/{id}(id=${m.bookId})}"
+                       th:text="${m.bookTitle}">书名</a>
+                </td>
+                <td th:text="${m.userName}">留言者</td>
+                <td class="small" th:text="${m.content}">内容</td>
+                <td class="small" th:text="${#temporals.format(m.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td class="right">
+                    <form class="inline-form" th:action="@{/admin/review/message/status/{id}(id=${m.id})}"
+                          method="post">
+                        <input type="hidden" name="status" th:value="${m.status == 1 ? 0 : 1}">
+                        <button class="btn btn-ghost btn-sm" type="submit"
+                                th:text="${m.status == 1 ? '隐藏' : '恢复'}">隐藏</button>
+                    </form>
+                    <form class="inline-form" th:action="@{/admin/review/message/delete/{id}(id=${m.id})}"
+                          method="post" onsubmit="return confirm('确认删除这条留言？')">
+                        <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${page.records.isEmpty()}">暂无内容。</div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

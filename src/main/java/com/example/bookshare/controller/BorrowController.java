@@ -1,9 +1,12 @@
 package com.example.bookshare.controller;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.bookshare.model.dto.BorrowApplyDTO;
 import com.example.bookshare.model.dto.BorrowQueryDTO;
+import com.example.bookshare.model.vo.BorrowListVO;
 import com.example.bookshare.security.SecurityUtils;
 import com.example.bookshare.service.BorrowService;
+import com.example.bookshare.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,6 +26,7 @@ import javax.validation.Valid;
 public class BorrowController {
 
     private final BorrowService borrowService;
+    private final ReviewService reviewService;
 
     @GetMapping
     public String page(@RequestParam(defaultValue = "mine") String tab,
@@ -33,7 +37,21 @@ public class BorrowController {
         query.setBorrowerId(received ? null : userId);
         model.addAttribute("tab", received ? "received" : "mine");
         model.addAttribute("status", query.getStatus());
-        model.addAttribute("page", borrowService.page(query));
+        IPage<BorrowListVO> page = borrowService.page(query);
+        if (!received) {
+            page.getRecords().forEach(r -> {
+                r.setCanReview(reviewService.canReview(r.getId(), userId));
+                com.example.bookshare.model.vo.BookReviewVO review =
+                        reviewService.myReviewOf(r.getId(), userId);
+                if (review != null) {
+                    r.setReviewId(review.getId());
+                    r.setReviewRating(review.getRating());
+                    r.setReviewContent(review.getContent());
+                    r.setReviewEditable(review.getEditable());
+                }
+            });
+        }
+        model.addAttribute("page", page);
         model.addAttribute("pageQuery", buildPageQuery(received, query.getStatus()));
         return received ? "front/borrow-received" : "front/borrow-mine";
     }

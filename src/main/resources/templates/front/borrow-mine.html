@@ -79,26 +79,70 @@
                 </td>
                 <td class="right">
                     <form class="inline-form" th:if="${r.status == 0}"
-                          th:action="@{/borrow/cancel/{id}(id=${r.id})}" method="post"
+                          th:action="@{/user/borrows/cancel/{id}(id=${r.id})}" method="post"
                           onsubmit="return confirm('确认取消申请？')">
                         <button class="btn btn-ghost btn-sm" type="submit">取消申请</button>
                     </form>
 
                     <form class="inline-form"
                           th:if="${(r.status == 1 and r.mode == 1) or r.status == 6}"
-                          th:action="@{/borrow/return/{id}(id=${r.id})}" method="post"
+                          th:action="@{/user/borrows/return/{id}(id=${r.id})}" method="post"
                           onsubmit="return confirm('确认申请归还？')">
                         <button class="btn btn-primary btn-sm" type="submit">申请归还</button>
                     </form>
 
                     <form class="inline-form" th:if="${r.status == 1 and r.mode == 2}"
-                          th:action="@{/borrow/drift-confirm/{id}(id=${r.id})}" method="post"
+                          th:action="@{/user/borrows/drift-confirm/{id}(id=${r.id})}" method="post"
                           onsubmit="return confirm('确认已收到漂流图书？')">
                         <button class="btn btn-primary btn-sm" type="submit">确认收到</button>
                     </form>
 
                     <span class="muted small" th:if="${r.status == 2}">等待所有者确认</span>
-                    <span th:if="${r.status == 3 or r.status == 4 or r.status == 5}">-</span>
+                    <details class="inline-edit" th:if="${r.status == 3 and r.canReview}">
+                        <summary class="btn btn-primary btn-sm">去评价</summary>
+                        <form class="edit-pop" th:action="@{/review/add}" method="post">
+                            <input type="hidden" name="recordId" th:value="${r.id}">
+                            <input type="hidden" name="bookId" th:value="${r.bookId}">
+                            <select name="rating">
+                                <option value="5">5 分</option>
+                                <option value="4">4 分</option>
+                                <option value="3">3 分</option>
+                                <option value="2">2 分</option>
+                                <option value="1">1 分</option>
+                            </select>
+                            <textarea name="content" rows="3" maxlength="500"
+                                      placeholder="写下你的阅读感受（选填）"></textarea>
+                            <button class="btn btn-primary btn-sm" type="submit">提交书评</button>
+                        </form>
+                    </details>
+                    <details class="inline-edit" th:if="${r.status == 3 and r.reviewId != null}">
+                        <summary class="btn btn-ghost btn-sm">我的评价</summary>
+                        <div class="edit-pop review-pop">
+                            <div th:if="${r.reviewContent != null and r.reviewContent != ''}"
+                                 class="muted small" th:text="${r.reviewContent}">评价内容</div>
+                            <form th:if="${r.reviewEditable}" th:action="@{/review/update}" method="post">
+                                <input type="hidden" name="id" th:value="${r.reviewId}">
+                                <input type="hidden" name="recordId" th:value="${r.id}">
+                                <input type="hidden" name="bookId" th:value="${r.bookId}">
+                                <select name="rating">
+                                    <option value="5" th:selected="${r.reviewRating == 5}">5 分</option>
+                                    <option value="4" th:selected="${r.reviewRating == 4}">4 分</option>
+                                    <option value="3" th:selected="${r.reviewRating == 3}">3 分</option>
+                                    <option value="2" th:selected="${r.reviewRating == 2}">2 分</option>
+                                    <option value="1" th:selected="${r.reviewRating == 1}">1 分</option>
+                                </select>
+                                <textarea name="content" rows="3" maxlength="500"
+                                          th:text="${r.reviewContent}"></textarea>
+                                <button class="btn btn-primary btn-sm" type="submit">保存修改</button>
+                            </form>
+                            <span class="muted small" th:if="${!r.reviewEditable}">超过 24 小时，不能再修改。</span>
+                            <form th:action="@{/review/delete/{id}(id=${r.reviewId})}" method="post"
+                                  onsubmit="return confirm('确认删除这条评价？')">
+                                <button class="btn btn-danger btn-sm" type="submit">删除评价</button>
+                            </form>
+                        </div>
+                    </details>
+                    <span th:if="${r.status == 4 or r.status == 5}">-</span>
                 </td>
             </tr>
             </tbody>

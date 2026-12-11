@@ -26,4 +26,11 @@ public class BorrowListVO {
     private LocalDateTime applyTime;
     private LocalDateTime dueTime;
     private Integer overdueFlag;
+    /** 当前登录者是否可对这条已完成记录发表书评。 */
+    private Boolean canReview;
+    /** 当前登录者已发表的书评，未评价时为空。 */
+    private Long reviewId;
+    private Integer reviewRating;
+    private String reviewContent;
+    private Boolean reviewEditable;
 }

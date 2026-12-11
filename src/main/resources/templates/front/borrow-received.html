@@ -79,11 +79,11 @@
                 <td class="small" th:text="${#temporals.format(r.applyTime, 'MM-dd HH:mm')}">-</td>
                 <td class="right">
                     <div th:if="${r.status == 0}" class="audit-actions">
-                        <form class="inline-form" th:action="@{/borrow/audit/{id}(id=${r.id})}" method="post">
+                        <form class="inline-form" th:action="@{/user/borrows/audit/{id}(id=${r.id})}" method="post">
                             <input type="hidden" name="pass" value="true">
                             <button class="btn btn-primary btn-sm" type="submit">通过</button>
                         </form>
-                        <form class="inline-form audit-reject" th:action="@{/borrow/audit/{id}(id=${r.id})}" method="post"
+                        <form class="inline-form audit-reject" th:action="@{/user/borrows/audit/{id}(id=${r.id})}" method="post"
                               onsubmit="return confirm('确认拒绝这个申请？')">
                             <input type="hidden" name="pass" value="false">
                             <input type="text" name="remark" placeholder="拒绝原因（必填）" maxlength="200" required>
@@ -92,11 +92,11 @@
                     </div>
 
                     <div th:if="${r.status == 2}" class="audit-actions">
-                        <form class="inline-form" th:action="@{/borrow/confirm-return/{id}(id=${r.id})}" method="post">
+                        <form class="inline-form" th:action="@{/user/borrows/confirm-return/{id}(id=${r.id})}" method="post">
                             <button class="btn btn-primary btn-sm" type="submit">确认归还</button>
                         </form>
                         <form class="inline-form audit-reject"
-                              th:action="@{/borrow/reject-return/{id}(id=${r.id})}" method="post"
+                              th:action="@{/user/borrows/reject-return/{id}(id=${r.id})}" method="post"
                               onsubmit="return confirm('确认驳回归还？')">
                             <input type="text" name="remark" placeholder="驳回原因（必填）" maxlength="200" required>
                             <button class="btn btn-danger btn-sm" type="submit">驳回归还</button>

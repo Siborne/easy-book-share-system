@@ -98,8 +98,64 @@
     </section>
 
     <section class="desc">
-        <h2>书评</h2>
-        <p class="muted">书评模块将在借阅闭环完成后开放：只有完成一次借阅的读者才能评价。</p>
+        <div class="section-head">
+            <h2>书评</h2>
+            <span class="muted" th:text="${averageRating > 0 ? '平均 ' + averageRating + ' 分' : '暂无评分'}">暂无评分</span>
+        </div>
+        <p class="muted" th:if="${reviews.records.isEmpty()}">
+            还没有书评。完成一次借阅后可以在"我的借阅"里评价。
+        </p>
+        <ul class="comment-list" th:if="${!reviews.records.isEmpty()}">
+            <li th:each="r : ${reviews.records}">
+                <div class="comment-head">
+                    <img class="avatar-sm" th:if="${r.userAvatar != null and r.userAvatar != ''}"
+                         th:src="@{${r.userAvatar}}" th:alt="${r.userName}">
+                    <span class="avatar-sm" th:if="${r.userAvatar == null or r.userAvatar == ''}"
+                          th:text="${#strings.substring(r.userName, 0, 1)}">读</span>
+                    <strong th:text="${r.userName}">读者</strong>
+                    <span class="stars" th:text="${r.stars}">★★★★★</span>
+                    <span class="muted small"
+                          th:text="${#temporals.format(r.createTime, 'yyyy-MM-dd HH:mm')}">时间</span>
+                </div>
+                <p th:if="${r.content != null and r.content != ''}" th:text="${r.content}">内容</p>
+            </li>
+        </ul>
+        <div th:replace="~{fragments/pager :: pager(${reviews}, ${reviewPageQuery})}"></div>
+    </section>
+
+    <section class="desc">
+        <div class="section-head">
+            <h2>留言</h2>
+            <span class="muted">共 <span th:text="${#lists.size(messages)}">0</span> 条</span>
+        </div>
+
+        <form sec:authorize="isAuthenticated()" class="form-card compact"
+              th:action="@{/review/message}" method="post">
+            <input type="hidden" name="bookId" th:value="${book.id}">
+            <label class="field">
+                <span>说点什么</span>
+                <textarea name="content" rows="3" maxlength="200" required
+                          placeholder="最多 200 字"></textarea>
+            </label>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">发布留言</button>
+            </div>
+        </form>
+        <p sec:authorize="!isAuthenticated()" class="muted">
+            <a th:href="@{/login(redirect=${'/book/detail/' + book.id})}">登录</a>后可以留言。
+        </p>
+
+        <ul class="comment-list" th:if="${!#lists.isEmpty(messages)}">
+            <li th:each="m : ${messages}">
+                <div class="comment-head">
+                    <strong th:text="${m.userName}">读者</strong>
+                    <span class="muted small"
+                          th:text="${#temporals.format(m.createTime, 'yyyy-MM-dd HH:mm')}">时间</span>
+                </div>
+                <p th:text="${m.content}">留言</p>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(messages)}">还没有留言，来做第一个。</p>
     </section>
 </main>
 

@@ -9,6 +9,7 @@ import com.example.bookshare.service.BookService;
 import com.example.bookshare.service.CategoryService;
 import com.example.bookshare.service.FavoriteService;
 import com.example.bookshare.service.FileService;
+import com.example.bookshare.service.ReviewService;
 import com.example.bookshare.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -35,6 +36,7 @@ public class BookController {
     private final BookService bookService;
     private final CategoryService categoryService;
     private final FavoriteService favoriteService;
+    private final ReviewService reviewService;
     private final FileService fileService;
 
     @GetMapping("/list")
@@ -49,14 +51,22 @@ public class BookController {
     }
 
     @GetMapping("/detail/{id}")
-    public String detail(@PathVariable Long id, Model model) {
+    public String detail(@PathVariable Long id,
+                         @RequestParam(defaultValue = "1") int page,
+                         @RequestParam(defaultValue = "10") int size,
+                         Model model) {
         BookDetailVO vo = bookService.detail(id);
+        int safeSize = Math.min(Math.max(size, 1), 50);
         model.addAttribute("book", vo);
         model.addAttribute("isOwner", SecurityUtils.isLogin()
                 && vo.getOwnerId() != null
                 && vo.getOwnerId().equals(SecurityUtils.userId()));
         model.addAttribute("favorited", favoriteService.isFavorited(id, SecurityUtils.isLogin()
                 ? SecurityUtils.userId() : null));
+        model.addAttribute("reviews", reviewService.pageByBook(id, page, safeSize));
+        model.addAttribute("averageRating", reviewService.averageOf(id));
+        model.addAttribute("messages", reviewService.messagesOf(id));
+        model.addAttribute("reviewPageQuery", "/book/detail/" + id + "?size=" + safeSize);
         return "front/book-detail";
     }
 

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookshare.mapper.BookReviewMapper">
+
+    <select id="selectReviewPage" resultType="com.example.bookshare.model.vo.BookReviewVO">
+        SELECT r.id,
+               r.book_id,
+               r.borrow_record_id,
+               r.user_id,
+               r.rating,
+               r.content,
+               r.create_time
+        FROM book_review r
+        WHERE r.deleted = 0
+          AND r.book_id = #{bookId}
+          AND r.status = #{status}
+        ORDER BY r.create_time DESC, r.id DESC
+    </select>
+
+    <select id="selectAdminReviewPage" resultType="com.example.bookshare.model.vo.BookReviewVO">
+        SELECT r.id,
+               r.book_id,
+               r.borrow_record_id,
+               r.user_id,
+               r.rating,
+               r.content,
+               r.status,
+               r.create_time,
+               b.title AS book_title
+        FROM book_review r
+        LEFT JOIN book b ON b.id = r.book_id
+        WHERE r.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND b.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY r.create_time DESC, r.id DESC
+    </select>
+
+    <select id="selectAverage" resultType="java.lang.Double">
+        SELECT AVG(rating)
+        FROM book_review
+        WHERE book_id = #{bookId}
+          AND status = 1
+          AND deleted = 0
+    </select>
+
+</mapper>
