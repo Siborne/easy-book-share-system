@@ -9,7 +9,6 @@
     <div class="page-head row-between">
         <div>
             <h1>菜单管理</h1>
-            <p class="muted">目录 / 菜单 / 按钮三级维护。按钮型菜单不参与导航渲染，只提供权限标识。</p>
         </div>
         <button class="btn btn-primary" type="button" data-dialog-open>新增菜单</button>
     </div>
@@ -54,7 +53,7 @@
                                          data-sort=${top.sort},
                                          data-status=${top.status}">编辑</button>
                         <form class="inline-form" th:action="@{/admin/menu/delete/{id}(id=${top.id})}"
-                              method="post" onsubmit="return confirm('确认删除该菜单？')">
+                              method="post" data-confirm="确认删除该菜单？">
                             <button class="btn btn-danger btn-sm" type="submit">删除</button>
                         </form>
                     </td>
@@ -86,7 +85,7 @@
                                              data-sort=${child.sort},
                                              data-status=${child.status}">编辑</button>
                             <form class="inline-form" th:action="@{/admin/menu/delete/{id}(id=${child.id})}"
-                                  method="post" onsubmit="return confirm('确认删除该菜单？')">
+                                  method="post" data-confirm="确认删除该菜单？">
                                 <button class="btn btn-danger btn-sm" type="submit">删除</button>
                             </form>
                         </td>
@@ -117,7 +116,7 @@
                                              data-sort=${leaf.sort},
                                              data-status=${leaf.status}">编辑</button>
                             <form class="inline-form" th:action="@{/admin/menu/delete/{id}(id=${leaf.id})}"
-                                  method="post" onsubmit="return confirm('确认删除该菜单？')">
+                                  method="post" data-confirm="确认删除该菜单？">
                                 <button class="btn btn-danger btn-sm" type="submit">删除</button>
                             </form>
                         </td>
@@ -204,6 +203,7 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 <script th:src="@{/js/admin-dialog.js}"></script>
 </body>
 </html>

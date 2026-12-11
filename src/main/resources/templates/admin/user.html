@@ -9,7 +9,6 @@
     <div class="page-head row-between">
         <div>
             <h1>用户管理</h1>
-            <p class="muted">共 <span th:text="${page.total}">0</span> 位。禁用后该用户无法登录；管理员账号不可删除。</p>
         </div>
         <button class="btn btn-primary" type="button" data-dialog-open>新增用户</button>
     </div>
@@ -59,14 +58,14 @@
                                      data-nickname=${u.nickname},
                                      data-email=${u.email},
                                      data-status=${u.status},
-                                     data-role-ids=${#strings.listJoin(u.roleIds, ',')}">编辑</button>
+                                     data-role-ids=${u.primaryRoleId}">编辑</button>
                     <form class="inline-form" th:action="@{/admin/user/status/{id}(id=${u.id})}" method="post">
                         <input type="hidden" name="status" th:value="${u.status == 1 ? 0 : 1}">
                         <button class="btn btn-ghost btn-sm" type="submit"
                                 th:text="${u.status == 1 ? '禁用' : '启用'}">禁用</button>
                     </form>
                     <form class="inline-form" th:action="@{/admin/user/delete/{id}(id=${u.id})}"
-                          method="post" onsubmit="return confirm('确认删除该用户？')">
+                          method="post" data-confirm="确认删除该用户？">
                         <button class="btn btn-danger btn-sm" type="submit">删除</button>
                     </form>
                 </td>
@@ -119,13 +118,11 @@
                 </label>
                 <div class="field">
                     <span>角色</span>
-                    <div class="checkbox-group">
-                        <label class="checkbox" th:each="r : ${roles}">
-                            <input type="checkbox" name="roleIds" th:value="${r.id}"
-                                   data-toggle="role-ids">
-                            <span th:text="${r.roleName + '（' + r.roleCode + '）'}">角色</span>
-                        </label>
-                    </div>
+                    <select name="roleIds" required>
+                        <option value="" disabled>请选择角色</option>
+                        <option th:each="r : ${roles}" th:value="${r.id}"
+                                th:text="${r.roleName}">角色</option>
+                    </select>
                 </div>
             </div>
             <div class="dialog-foot">
@@ -137,6 +134,7 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 <script th:src="@{/js/admin-dialog.js}"></script>
 </body>
 </html>

@@ -16,7 +16,10 @@ public class BookQueryDTO {
     /** create | hot | favorite */
     private String sort = "create";
     private Integer page = 1;
-    private Integer size = 12;
+    private Integer size = 15;
+
+    /** card | list，仅影响渲染方式，不参与查询。 */
+    private String view = "card";
 
     public int safePage() {
         return page == null || page < 1 ? 1 : page;
@@ -24,9 +27,13 @@ public class BookQueryDTO {
 
     public int safeSize() {
         if (size == null || size < 1) {
-            return 12;
+            return 15;
         }
         return Math.min(size, 100);
+    }
+
+    public String safeView() {
+        return "list".equals(view) ? "list" : "card";
     }
 
     public String safeSort() {

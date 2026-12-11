@@ -16,6 +16,7 @@ import com.example.bookshare.mapper.SysRoleMapper;
 import com.example.bookshare.mapper.SysUserMapper;
 import com.example.bookshare.mapper.SysUserRoleMapper;
 import com.example.bookshare.security.LoginUser;
+import com.example.bookshare.security.SecurityUtils;
 import com.example.bookshare.service.SysUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.DisabledException;
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -107,6 +109,12 @@ public class SysUserServiceImpl implements SysUserService {
                     .filter(Objects::nonNull)
                     .map(SysRole::getRoleName)
                     .collect(Collectors.joining("、")));
+            vo.setPrimaryRoleId(roleIds.stream()
+                    .map(roles::get)
+                    .filter(Objects::nonNull)
+                    .min(Comparator.comparingInt(r -> rolePriority(r.getRoleCode())))
+                    .map(SysRole::getId)
+                    .orElse(null));
             return vo;
         }).collect(Collectors.toList());
         result.setRecords(vos);
@@ -160,7 +168,17 @@ public class SysUserServiceImpl implements SysUserService {
             userRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>()
                     .eq(SysUserRole::getUserId, user.getId()));
         }
-        if (dto.getRoleIds() != null) {
+        List<Long> roleIds = dto.getRoleIds();
+        if (roleIds != null && !roleIds.isEmpty()) {
+            List<SysRole> picked = roleMapper.selectBatchIds(roleIds);
+            boolean grantsSuper = picked.stream()
+                    .anyMatch(r -> "ROLE_SUPER_ADMIN".equals(r.getRoleCode()));
+            if (grantsSuper && !SecurityUtils.hasRole("ROLE_SUPER_ADMIN")) {
+                throw new BizException("只有超级管理员可以授予超级管理员角色");
+            }
+            if (dto.getId() != null && Objects.equals(dto.getId(), 1L) && !grantsSuper) {
+                throw new BizException("内置超级管理员账号的角色不可修改");
+            }
             for (Long roleId : dto.getRoleIds()) {
                 SysUserRole link = new SysUserRole();
                 link.setUserId(user.getId());
@@ -178,6 +196,16 @@ public class SysUserServiceImpl implements SysUserService {
                 userRoleMapper.insert(link);
             }
         }
+    }
+
+    private int rolePriority(String roleCode) {
+        if ("ROLE_SUPER_ADMIN".equals(roleCode)) {
+            return 0;
+        }
+        if ("ROLE_ADMIN".equals(roleCode)) {
+            return 1;
+        }
+        return 2;
     }
 
     @Override
@@ -198,7 +226,8 @@ public class SysUserServiceImpl implements SysUserService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long userId) {
         SysUser user = requireUser(userId);
-        boolean isAdmin = userMapper.selectRoleCodes(userId).contains("ROLE_ADMIN");
+        List<String> roleCodes = userMapper.selectRoleCodes(userId);
+        boolean isAdmin = roleCodes.contains("ROLE_ADMIN") || roleCodes.contains("ROLE_SUPER_ADMIN");
         if (isAdmin) {
             throw new BizException("管理员账号不可删除");
         }

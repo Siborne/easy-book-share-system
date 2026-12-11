@@ -9,7 +9,6 @@
     <div class="page-head row-between">
         <div>
             <h1>公告管理</h1>
-            <p class="muted">共 <span th:text="${page.total}">0</span> 条。置顶公告排在前面，下线的公告不在前台展示。</p>
         </div>
         <button class="btn btn-primary" type="button" data-dialog-open>发布公告</button>
     </div>
@@ -63,7 +62,7 @@
                                 th:text="${n.status == 1 ? '下线' : '上线'}">下线</button>
                     </form>
                     <form class="inline-form" th:action="@{/admin/notice/delete/{id}(id=${n.id})}"
-                          method="post" onsubmit="return confirm('确认删除该公告？')">
+                          method="post" data-confirm="确认删除该公告？">
                         <button class="btn btn-danger btn-sm" type="submit">删除</button>
                     </form>
                 </td>
@@ -121,6 +120,7 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 <script th:src="@{/js/admin-dialog.js}"></script>
 </body>
 </html>

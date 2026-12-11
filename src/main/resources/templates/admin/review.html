@@ -8,7 +8,6 @@
 <main class="container section">
     <div class="page-head">
         <h1>书评留言管理</h1>
-        <p class="muted">隐藏后前台不再展示，数据保留可恢复。</p>
     </div>
 
     <div th:replace="~{layout/base :: flash}"></div>
@@ -60,7 +59,7 @@
                                 th:text="${r.status == 1 ? '隐藏' : '恢复'}">隐藏</button>
                     </form>
                     <form class="inline-form" th:action="@{/admin/review/delete/{id}(id=${r.id})}"
-                          method="post" onsubmit="return confirm('确认删除这条书评？')">
+                          method="post" data-confirm="确认删除这条书评？">
                         <button class="btn btn-danger btn-sm" type="submit">删除</button>
                     </form>
                 </td>
@@ -97,7 +96,7 @@
                                 th:text="${m.status == 1 ? '隐藏' : '恢复'}">隐藏</button>
                     </form>
                     <form class="inline-form" th:action="@{/admin/review/message/delete/{id}(id=${m.id})}"
-                          method="post" onsubmit="return confirm('确认删除这条留言？')">
+                          method="post" data-confirm="确认删除这条留言？">
                         <button class="btn btn-danger btn-sm" type="submit">删除</button>
                     </form>
                 </td>
@@ -112,5 +111,6 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 </body>
 </html>

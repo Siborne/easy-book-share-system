@@ -9,7 +9,6 @@
     <div class="page-head row-between">
         <div>
             <h1>角色管理</h1>
-            <p class="muted">共 <span th:text="${page.total}">0</span> 个。角色绑定菜单后，该角色用户重新登录即可看到对应入口。</p>
         </div>
         <button class="btn btn-primary" type="button" data-dialog-open>新增角色</button>
     </div>
@@ -52,7 +51,7 @@
                                      data-status=${r.status},
                                      data-menu-ids=${#strings.listJoin(menuIdsByRole.get(r.id), ',')}">编辑</button>
                     <form class="inline-form" th:action="@{/admin/role/delete/{id}(id=${r.id})}"
-                          method="post" onsubmit="return confirm('确认删除该角色？')">
+                          method="post" data-confirm="确认删除该角色？">
                         <button class="btn btn-danger btn-sm" type="submit">删除</button>
                     </form>
                 </td>
@@ -139,6 +138,7 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 <script th:src="@{/js/admin-dialog.js}"></script>
 </body>
 </html>

@@ -20,10 +20,11 @@ WHERE id NOT IN (1, 2, 1001, 1002, 1003, 1004)
        OR nickname LIKE '%测试%'
        OR nickname LIKE '%验证%');
 
--- 测试脚本创建的图书：标题含测试/验证/联调/回归/缓存等字样
+-- 测试脚本创建的图书：标题含测试/验证/联调/回归/缓存等字样。
+-- 演示数据固定占用 2001~2028，脚本自增 id 会继续往上走，不能只判断 id < 2001。
 CREATE TABLE tmp_test_book AS
 SELECT id FROM book
-WHERE id < 2001
+WHERE (id < 2001 OR id > 2028)
   AND (title LIKE '%测试%' OR title LIKE '%验证%' OR title LIKE '%联调%'
        OR title LIKE '%回归%' OR title LIKE '%缓存%' OR title LIKE '%漂流测试%');
 
@@ -57,6 +58,19 @@ DELETE FROM book WHERE id IN (SELECT id FROM tmp_test_book);
 
 DELETE FROM sys_user_role WHERE user_id IN (SELECT id FROM tmp_test_user);
 DELETE FROM sys_user WHERE id IN (SELECT id FROM tmp_test_user);
+
+-- 测试脚本创建的角色：编码带时间戳后缀或名称含测试，且没有用户引用
+DELETE FROM sys_role_menu
+WHERE role_id IN (SELECT id FROM sys_role
+                  WHERE id > 3
+                    AND (role_name LIKE '%测试%' OR role_name LIKE '%验证%'
+                         OR role_code REGEXP '^ROLE_T[0-9]+$'));
+
+DELETE FROM sys_role
+WHERE id > 3
+  AND (role_name LIKE '%测试%' OR role_name LIKE '%验证%'
+       OR role_code REGEXP '^ROLE_T[0-9]+$')
+  AND id NOT IN (SELECT DISTINCT role_id FROM sys_user_role);
 
 -- 联调时改过的头像/封面指向不存在的文件，统一回退到默认封面
 UPDATE book SET cover_path = '/img/covers/c01.jpg'

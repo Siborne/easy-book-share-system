@@ -64,7 +64,7 @@
 
                 <form sec:authorize="isAuthenticated()" th:if="${isOwner and book.status == 1}"
                       th:action="@{/book/offline/{id}(id=${book.id})}" method="post" class="inline-form"
-                      onsubmit="return confirm('确认下架这本书？下架后不可被申请。')">
+                      data-confirm="确认下架这本书？下架后不可被申请。">
                     <button class="btn btn-ghost" type="submit">下架</button>
                 </form>
 
@@ -160,5 +160,6 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 </body>
 </html>

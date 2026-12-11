@@ -9,7 +9,6 @@
     <div class="page-head row-between">
         <div>
             <h1>分类管理</h1>
-            <p class="muted">排序号越小越靠前；被图书引用的分类不允许删除。</p>
         </div>
         <button class="btn btn-primary" type="button" data-dialog-open>新增分类</button>
     </div>
@@ -43,7 +42,7 @@
                             th:attr="data-id=${c.id},data-name=${c.name},
                                      data-sort=${c.sort},data-status=${c.status}">编辑</button>
                     <form class="inline-form" th:action="@{/admin/category/delete/{id}(id=${c.id})}"
-                          method="post" onsubmit="return confirm('确认删除该分类？')">
+                          method="post" data-confirm="确认删除该分类？">
                         <button class="btn btn-danger btn-sm" type="submit">删除</button>
                     </form>
                 </td>
@@ -93,6 +92,7 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 <script th:src="@{/js/admin-dialog.js}"></script>
 </body>
 </html>

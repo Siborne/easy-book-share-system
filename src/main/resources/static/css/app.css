@@ -298,71 +298,6 @@ p {
 }
 
 /* ---------- 首页 ---------- */
-.hero {
-    padding: 64px 0 44px;
-    background: var(--card);
-    border-bottom: 1px solid var(--line);
-}
-
-.hero-inner {
-    display: flex;
-    gap: 48px;
-    align-items: flex-end;
-    justify-content: space-between;
-}
-
-.hero-kicker {
-    color: var(--brand);
-    font-size: .8125rem;
-    letter-spacing: .01em;
-    font-weight: 600;
-    margin-bottom: 10px;
-}
-
-.hero h1 {
-    font-size: 3rem;
-    letter-spacing: -.03em;
-    margin-bottom: 14px;
-}
-
-.hero-desc {
-    max-width: 460px;
-    color: var(--muted);
-    font-size: 1.0625rem;
-    margin-bottom: 26px;
-}
-
-.hero-actions {
-    display: flex;
-    gap: 12px;
-}
-
-.hero-stats {
-    display: flex;
-    gap: 12px;
-}
-
-.stat {
-    min-width: 96px;
-    padding: 16px 20px;
-    background: var(--card-2);
-    border-radius: var(--radius-lg);
-    text-align: center;
-}
-
-.stat strong {
-    display: block;
-    font-size: 1.75rem;
-    color: var(--ink);
-    line-height: 1.15;
-    letter-spacing: -.02em;
-}
-
-.stat span {
-    font-size: .75rem;
-    color: var(--muted);
-}
-
 .section {
     padding: 36px 0;
 }
@@ -415,11 +350,194 @@ p {
     flex: 1;
 }
 
+.notice-carousel {
+    position: relative;
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.notice-track {
+    position: relative;
+    height: 56px;
+}
+
+.notice-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 18px;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .35s var(--ease), transform .35s var(--ease);
+    pointer-events: none;
+}
+
+.notice-slide.is-active {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.notice-slide:hover {
+    opacity: 1;
+    background: var(--fill);
+}
+
+.notice-slide-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .9375rem;
+}
+
+.notice-slide-date {
+    flex: none;
+    color: var(--muted);
+    font-size: .8125rem;
+}
+
+.notice-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 0 12px;
+}
+
+.notice-dot {
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fill-strong);
+    cursor: pointer;
+    transition: background .25s var(--ease), width .25s var(--ease);
+}
+
+.notice-dot.is-active {
+    width: 18px;
+    border-radius: 3px;
+    background: var(--brand);
+}
+
 /* ---------- 图书卡片 ---------- */
 .book-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
     gap: 20px;
+}
+
+.view-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--fill);
+    border-radius: 10px;
+}
+
+.view-switch-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--muted);
+}
+
+.view-switch-btn svg {
+    fill: currentColor;
+}
+
+.view-switch-btn:hover {
+    color: var(--ink);
+    opacity: 1;
+}
+
+.view-switch-btn.is-active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+
+.book-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.book-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    color: inherit;
+    transition: background .2s var(--ease), transform .2s var(--ease);
+}
+
+.book-row:hover {
+    opacity: 1;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+}
+
+.book-row-cover {
+    width: 64px;
+    height: 86px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--card-2);
+}
+
+.book-row-cover .cover {
+    width: 100%;
+    height: 100%;
+}
+
+.book-row-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.book-row-main {
+    min-width: 0;
+}
+
+.book-row-main h3 {
+    margin: 0 0 2px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.book-row-main p {
+    margin: 0;
+}
+
+.book-row-desc {
+    margin-top: 4px !important;
+    color: var(--muted);
+    font-size: .875rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.book-row-side {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
 .book-card {
@@ -1345,6 +1463,24 @@ body.admin-layout > .site-footer .container {
     min-width: 84px;
 }
 
+.confirm-dialog {
+    width: min(440px, calc(100% - 32px));
+}
+
+.confirm-message {
+    margin: 0 0 4px;
+    font-size: .9375rem;
+    line-height: 1.5;
+}
+
+.confirm-extra {
+    margin-top: 14px;
+}
+
+.confirm-extra[hidden] {
+    display: none;
+}
+
 /* ---------- 状态页 ---------- */
 .state-card {
     margin: 60px auto;
@@ -1397,10 +1533,13 @@ body.admin-layout > .site-footer .container {
         grid-template-columns: 1fr;
     }
 
-    .hero-inner {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 28px;
+    .book-row {
+        grid-template-columns: 52px minmax(0, 1fr);
+    }
+
+    .book-row-side {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
     }
 
     body.admin-layout {
@@ -1441,10 +1580,6 @@ body.admin-layout > .site-footer .container {
         border-bottom: none;
         padding-bottom: 0;
         margin-bottom: 0;
-    }
-
-    .hero h1 {
-        font-size: 34px;
     }
 
     .detail {

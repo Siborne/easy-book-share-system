@@ -44,6 +44,6 @@ public final class SecurityUtils {
     }
 
     public static boolean isAdmin() {
-        return hasRole("ROLE_ADMIN");
+        return hasRole("ROLE_ADMIN") || hasRole("ROLE_SUPER_ADMIN");
     }
 }

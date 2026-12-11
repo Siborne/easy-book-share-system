@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="阅渡是面向校园与社区的图书漂流与借阅共享系统：发布、审核、借阅、漂流、归还与评价形成完整闭环。">
+  <title>阅渡 · 让书继续走</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f5a46'/%3E%3Ctext x='32' y='45' font-family='serif' font-size='38' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E6%B8%A1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="阅渡首页">
+        <span class="brand-mark" aria-hidden="true">渡</span>
+        <span>阅渡</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#features">功能</a>
+        <a href="#preview">界面</a>
+        <a href="#flow">流程</a>
+        <a class="nav-cta" href="http://localhost:8080">打开演示</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">图书漂流与借阅共享</p>
+          <h1>让每一本书，<br>找到<em>下一位读者</em>。</h1>
+          <p class="lede">阅渡把闲置图书的发布、审核、借阅与漂流放在同一个地方。借出去的书有期限，漂出去的书有下一站。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="http://localhost:8080">
+              打开在线演示
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="button button-secondary" href="https://github.com/Siborne/easy-book-share-system">
+              查看 GitHub 仓库
+            </a>
+          </div>
+          <p class="hero-meta">
+            <span>借阅与漂流双模式</span>
+            <span>管理员审核与借阅监管</span>
+            <span>站内信与到期提醒</span>
+          </p>
+        </div>
+
+        <div class="shelf" aria-label="阅渡演示书目封面">
+          <div class="book-stack">
+            <figure class="book">
+              <img src="assets/covers/c01.jpg" alt="《三体》封面" width="330" height="495">
+              <figcaption>三体</figcaption>
+            </figure>
+            <figure class="book">
+              <img src="assets/covers/c11.jpg" alt="《红楼梦》封面" width="1280" height="1828">
+              <figcaption>红楼梦</figcaption>
+            </figure>
+            <figure class="book">
+              <img src="assets/covers/c05.jpg" alt="《算法导论》封面" width="515" height="706">
+              <figcaption>算法导论</figcaption>
+            </figure>
+            <figure class="book">
+              <img src="assets/covers/c13.jpg" alt="《平凡的世界》封面" width="404" height="584">
+              <figcaption>平凡的世界</figcaption>
+            </figure>
+            <figure class="book">
+              <img src="assets/covers/c03.jpg" alt="《百年孤独》封面" width="353" height="500">
+              <figcaption>百年孤独</figcaption>
+            </figure>
+            <figure class="book">
+              <img src="assets/covers/c19.jpg" alt="《老人与海》封面" width="306" height="425">
+              <figcaption>老人与海</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>从一本书开始，<br>把共享变成日常。</h2>
+          <p>发布、审核、借阅、漂流、归还、评价各有明确入口。书主知道书在哪里，读者知道下一步做什么。</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h6"/></svg>
+            </span>
+            <span class="feature-index">01 / 发布与审核</span>
+            <h3>书主发布，管理员把关</h3>
+            <p>填写书目、封面与可借天数，选择借阅或漂流。审核通过后才公开，待审、拒绝与下架状态都留在「我的图书」里。</p>
+          </article>
+
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7l3 3M20 17l-3-3"/></svg>
+            </span>
+            <span class="feature-index">02 / 借阅与漂流</span>
+            <h3>两种流转，各有规则</h3>
+            <p>借阅有应还日期与逾期提醒；漂流不设归还，由接收方确认签收后继续传递。同一本书同一时间只保留一条有效记录。</p>
+          </article>
+
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+            </span>
+            <span class="feature-index">03 / 收藏与互动</span>
+            <h3>读过，再留下一点什么</h3>
+            <p>收藏想读的书，完成借阅后评分与写书评，也可以在详情页留言。书评与留言由管理员共同维护。</p>
+          </article>
+
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 9h8M8 13h5"/></svg>
+            </span>
+            <span class="feature-index">04 / 站内信</span>
+            <h3>每个节点都有回音</h3>
+            <p>申请、审核结果、到期与逾期都会写入站内信。RabbitMQ 负责异步投递与延迟提醒，未读数量与库内状态保持一致。</p>
+          </article>
+
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            </span>
+            <span class="feature-index">05 / 后台看板</span>
+            <h3>平台运行，一眼看清</h3>
+            <p>分类占比、月度借还趋势、热门图书与状态分布集中展示；借阅记录可按状态筛选，异常记录可强制关闭。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section showcase" id="preview">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>熟悉的后台，<br>不打断阅读的界面。</h2>
+          <p>左侧导航固定，内容区独立滚动。分组背景、语义色与系统字体让管理操作保持安静，数据本身成为焦点。</p>
+        </div>
+
+        <div class="preview" role="img" aria-label="阅渡后台数据看板界面示意，包含图书总数、借阅中数量、待审核数量与近六个月借还趋势">
+          <div class="preview-bar">
+            <strong>数据看板</strong>
+            <span>演示数据</span>
+          </div>
+          <div class="preview-body">
+            <aside class="preview-nav" aria-hidden="true">
+              <div class="preview-brand">
+                <span class="brand-mark">渡</span>
+                <span>阅渡</span>
+              </div>
+              <ul>
+                <li class="is-active">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                  数据看板
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM8 5v14"/></svg>
+                  图书管理
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>
+                  借阅监管
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v12H8l-4 4z"/></svg>
+                  书评留言
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                  分类管理
+                </li>
+              </ul>
+            </aside>
+            <div class="preview-main">
+              <div class="preview-heading">
+                <div>
+                  <h3>今天的阅渡</h3>
+                  <p>图书流转与审核进度</p>
+                </div>
+                <span class="pill">运行正常</span>
+              </div>
+              <div class="stat-row">
+                <div class="stat">
+                  <strong>128</strong>
+                  <span>在架图书</span>
+                </div>
+                <div class="stat">
+                  <strong>36</strong>
+                  <span>借阅与漂流中</span>
+                </div>
+                <div class="stat">
+                  <strong>7</strong>
+                  <span>待审核</span>
+                </div>
+              </div>
+              <div class="chart" aria-hidden="true">
+                <span style="--h: 34%"></span>
+                <span style="--h: 52%"></span>
+                <span style="--h: 44%"></span>
+                <span style="--h: 72%"></span>
+                <span style="--h: 86%"></span>
+                <span style="--h: 63%"></span>
+                <span style="--h: 48%"></span>
+                <span style="--h: 58%"></span>
+              </div>
+              <div class="chart-axis" aria-hidden="true">
+                <span>5 月</span>
+                <span>6 月</span>
+                <span>7 月</span>
+                <span>8 月</span>
+                <span>9 月</span>
+                <span>10 月</span>
+                <span>11 月</span>
+                <span>12 月</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="flow">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>一本书的四次交接。</h2>
+          <p>每一步都有明确状态，书主与读者都能在「我的借阅」和「收到的申请」里看到进展。</p>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-number">01</span>
+            <h3>发布图书</h3>
+            <p>书主填写书名、作者、分类、简介与封面，选择借阅或漂流模式，提交审核。</p>
+          </li>
+          <li class="step">
+            <span class="step-number">02</span>
+            <h3>提交申请</h3>
+            <p>读者在详情页发起申请并留言。书主在「收到的申请」中通过或拒绝。</p>
+          </li>
+          <li class="step">
+            <span class="step-number">03</span>
+            <h3>借出或漂流</h3>
+            <p>借阅确认后生成应还日期；漂流确认后进入传递，接收方签收即完成。</p>
+          </li>
+          <li class="step">
+            <span class="step-number">04</span>
+            <h3>归还与评价</h3>
+            <p>借阅者提交归还，书主确认后图书重新可借；完成借阅后可以评分与写书评。</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <div class="cta-panel">
+          <div>
+            <h2>让闲置的书，<br>继续被翻开。</h2>
+            <p>本地启动后即可使用完整演示数据。管理员与读者账号均已准备好，也可以从 GitHub 获取源码自行部署。</p>
+          </div>
+          <div class="cta-actions">
+            <a class="button button-primary" href="http://localhost:8080">打开在线演示</a>
+            <a class="button button-secondary" href="https://github.com/Siborne/easy-book-share-system">前往 GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 阅渡 · 图书漂流共享系统</p>
+      <nav aria-label="页脚导航">
+        <a href="https://github.com/Siborne/easy-book-share-system">GitHub</a>
+        <a href="https://github.com/Siborne/easy-book-share-system/blob/main/LICENSE">MIT License</a>
+        <a href="http://localhost:8080">在线演示</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

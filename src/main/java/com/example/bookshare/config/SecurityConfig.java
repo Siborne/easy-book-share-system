@@ -46,9 +46,10 @@ public class SecurityConfig {
                         "/notice/**", "/login", "/register", "/captcha",
                         "/css/**", "/js/**", "/img/**", "/upload/**",
                         "/error", "/403", "/favicon.ico").permitAll()
-                .antMatchers("/admin/**").hasRole("ADMIN")
+                .antMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .antMatchers("/user/**", "/book/publish", "/book/edit/**",
-                        "/book/offline/**", "/book/delete/**").hasAnyRole("USER", "ADMIN")
+                        "/book/offline/**", "/book/delete/**")
+                    .hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
                 .anyRequest().authenticated()
                 .and()
                 .formLogin()

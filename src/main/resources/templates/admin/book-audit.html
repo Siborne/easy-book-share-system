@@ -8,7 +8,6 @@
 <main class="container section">
     <div class="page-head">
         <h1>图书审核</h1>
-        <p class="muted">待审核图书通过后才会在图书广场展示；拒绝时必须填写原因。</p>
     </div>
 
     <div th:replace="~{layout/base :: flash}"></div>
@@ -59,7 +58,7 @@
                             <button class="btn btn-primary btn-sm" type="submit">通过</button>
                         </form>
                         <form class="inline-form audit-reject" th:action="@{/admin/books/audit}" method="post"
-                              onsubmit="return confirm('确认拒绝这本书？')">
+                              data-confirm="确认拒绝这本书？">
                             <input type="hidden" name="bookId" th:value="${b.id}">
                             <input type="hidden" name="pass" value="false">
                             <input type="text" name="remark" placeholder="拒绝原因（必填）" maxlength="200" required>
@@ -81,5 +80,6 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 </body>
 </html>

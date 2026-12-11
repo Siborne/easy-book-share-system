@@ -8,7 +8,6 @@
 <main class="container section">
     <div class="page-head">
         <h1>数据看板</h1>
-        <p class="muted">数据实时取自数据库，图表加载失败不影响其他图表</p>
     </div>
 
     <div class="stat-grid" id="overview">
@@ -59,6 +58,7 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 <script th:src="@{/js/echarts.min.js}"></script>
 <script th:src="@{/js/dashboard.js}"></script>
 </body>

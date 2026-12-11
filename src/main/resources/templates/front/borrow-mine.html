@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('我的借阅')}"></head>
+<head th:replace="~{layout/base :: head('我的申请')}"></head>
 <body>
 <header th:replace="~{layout/base :: nav}"></header>
 
 <main class="container section">
     <div class="page-head row-between">
         <div>
-            <h1>我的借阅</h1>
+            <h1>我的申请</h1>
             <p class="muted">共 <span th:text="${page.total}">0</span> 条</p>
         </div>
     </div>
@@ -16,9 +16,9 @@
 
     <div class="tabs">
         <a th:href="@{/user/borrows(tab='mine')}"
-           th:classappend="${tab == 'mine'} ? 'active'">我借入的</a>
+           th:classappend="${tab == 'mine'} ? 'active'">我的申请</a>
         <a th:href="@{/user/borrows(tab='received')}"
-           th:classappend="${tab == 'received'} ? 'active'">我收到的申请</a>
+           th:classappend="${tab == 'received'} ? 'active'">收到的申请</a>
     </div>
 
     <div class="tabs">
@@ -80,20 +80,20 @@
                 <td class="right">
                     <form class="inline-form" th:if="${r.status == 0}"
                           th:action="@{/user/borrows/cancel/{id}(id=${r.id})}" method="post"
-                          onsubmit="return confirm('确认取消申请？')">
+                          data-confirm="确认取消申请？">
                         <button class="btn btn-ghost btn-sm" type="submit">取消申请</button>
                     </form>
 
                     <form class="inline-form"
                           th:if="${(r.status == 1 and r.mode == 1) or r.status == 6}"
                           th:action="@{/user/borrows/return/{id}(id=${r.id})}" method="post"
-                          onsubmit="return confirm('确认申请归还？')">
+                          data-confirm="确认申请归还？">
                         <button class="btn btn-primary btn-sm" type="submit">申请归还</button>
                     </form>
 
                     <form class="inline-form" th:if="${r.status == 1 and r.mode == 2}"
                           th:action="@{/user/borrows/drift-confirm/{id}(id=${r.id})}" method="post"
-                          onsubmit="return confirm('确认已收到漂流图书？')">
+                          data-confirm="确认已收到漂流图书？">
                         <button class="btn btn-primary btn-sm" type="submit">确认收到</button>
                     </form>
 
@@ -137,7 +137,7 @@
                             </form>
                             <span class="muted small" th:if="${!r.reviewEditable}">超过 24 小时，不能再修改。</span>
                             <form th:action="@{/review/delete/{id}(id=${r.reviewId})}" method="post"
-                                  onsubmit="return confirm('确认删除这条评价？')">
+                                  data-confirm="确认删除这条评价？">
                                 <button class="btn btn-danger btn-sm" type="submit">删除评价</button>
                             </form>
                         </div>
@@ -157,5 +157,6 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 </body>
 </html>

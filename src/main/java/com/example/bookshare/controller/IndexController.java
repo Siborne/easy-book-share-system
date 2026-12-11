@@ -30,10 +30,10 @@ public class IndexController {
     private HomeIndexVO loadHome() {
         BookQueryDTO latest = new BookQueryDTO();
         latest.setStatus(1);
-        latest.setSize(8);
+        latest.setSize(10);
         HomeIndexVO home = new HomeIndexVO();
         home.setLatestBooks(bookService.page(latest).getRecords());
-        home.setHotBooks(bookService.hotBooks(6));
+        home.setHotBooks(bookService.hotBooks(5));
         home.setNotices(noticeService.latest(5));
         return home;
     }

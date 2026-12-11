@@ -6,49 +6,27 @@
 <header th:replace="~{layout/base :: nav}"></header>
 
 <main>
-    <section class="hero">
-        <div class="container hero-inner">
-            <div class="hero-text">
-                <p class="hero-kicker">借阅 · 漂流 · 共享</p>
-                <h1>让闲置的书<br>继续被读下去</h1>
-                <p class="hero-desc">
-                    借阅模式下有借有还，漂流模式下无偿传递。发布、审核、借还、评价全部留痕，
-                    让每一次流转都有据可查。
-                </p>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" th:href="@{/book/list}">浏览图书广场</a>
-                    <a sec:authorize="isAuthenticated()" class="btn btn-ghost" th:href="@{/book/publish}">发布一本书</a>
-                    <a sec:authorize="!isAuthenticated()" class="btn btn-ghost" th:href="@{/register}">注册开始</a>
-                </div>
-            </div>
-            <div class="hero-stats">
-                <div class="stat">
-                    <strong th:text="${latestBooks != null ? #lists.size(latestBooks) : 0}">0</strong>
-                    <span>最新上架</span>
-                </div>
-                <div class="stat">
-                    <strong th:text="${hotBooks != null ? #lists.size(hotBooks) : 0}">0</strong>
-                    <span>热门在榜</span>
-                </div>
-                <div class="stat">
-                    <strong th:text="${notices != null ? #lists.size(notices) : 0}">0</strong>
-                    <span>条公告</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <section class="container section" th:if="${notices != null and !notices.isEmpty()}">
         <div class="section-head">
             <h2>平台公告</h2>
         </div>
-        <ul class="notice-list">
-            <li th:each="n : ${notices}">
-                <span class="notice-top" th:if="${n.topFlag == 1}">置顶</span>
-                <a class="notice-title" th:href="@{/notice/{id}(id=${n.id})}" th:text="${n.title}">公告标题</a>
-                <span class="muted" th:text="${#temporals.format(n.createTime, 'MM-dd')}">日期</span>
-            </li>
-        </ul>
+        <div class="notice-carousel" data-notice-carousel>
+            <div class="notice-track">
+                <a class="notice-slide" th:each="n, s : ${notices}"
+                   th:href="@{/notice/{id}(id=${n.id})}"
+                   th:classappend="${s.index == 0} ? 'is-active'">
+                    <span class="notice-top" th:if="${n.topFlag == 1}">置顶</span>
+                    <span class="notice-slide-title" th:text="${n.title}">公告标题</span>
+                    <span class="notice-slide-date"
+                          th:text="${#temporals.format(n.createTime, 'MM-dd')}">日期</span>
+                </a>
+            </div>
+            <div class="notice-dots" th:if="${#lists.size(notices) > 1}">
+                <button class="notice-dot" type="button" th:each="n, s : ${notices}"
+                        th:classappend="${s.index == 0} ? 'is-active'"
+                        th:attr="data-slide=${s.index},aria-label=${'第 ' + (s.index + 1) + ' 条公告'}"></button>
+            </div>
+        </div>
     </section>
 
     <section class="container section">
@@ -80,5 +58,7 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
+<script th:src="@{/js/notice-carousel.js}"></script>
 </body>
 </html>

@@ -8,7 +8,6 @@
 <main class="container section">
     <div class="page-head">
         <h1>借阅监管</h1>
-        <p class="muted">共 <span th:text="${page.total}">0</span> 条记录；强制关闭会释放图书并记录原因。</p>
     </div>
 
     <div th:replace="~{layout/base :: flash}"></div>
@@ -79,10 +78,17 @@
                 <td class="right">
                     <div th:if="${r.status == 0 or r.status == 1 or r.status == 2 or r.status == 6}"
                          class="audit-actions">
-                        <form class="inline-form audit-reject" method="post"
+                        <form class="inline-form" method="post"
                               th:action="@{/admin/borrow/force-close/{id}(id=${r.id})}"
-                              onsubmit="return confirm('确认强制关闭？图书将恢复可借。')">
-                            <input type="text" name="remark" placeholder="关闭原因（必填）" maxlength="200" required>
+                              data-confirm="强制关闭后该记录终止，图书恢复可借。确定继续吗？"
+                              data-confirm-title="强制关闭借阅记录"
+                              data-confirm-submit="确认强制关闭"
+                              data-confirm-danger="true"
+                              data-confirm-extra="remark"
+                              data-confirm-extra-label="关闭原因（必填）"
+                              data-confirm-extra-placeholder="例如：借阅人长期失联，管理员终止记录"
+                              data-confirm-extra-required="true">
+                            <input type="hidden" name="remark">
                             <button class="btn btn-danger btn-sm" type="submit">强制关闭</button>
                         </form>
                     </div>
@@ -101,5 +107,6 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 </body>
 </html>

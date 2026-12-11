@@ -19,4 +19,6 @@ public class UserListVO {
     private LocalDateTime createTime;
     private String roleNames;
     private List<Long> roleIds;
+    /** 主角色：用于编辑弹窗的单选下拉，按 SUPER_ADMIN > ADMIN > USER 取最高权限。 */
+    private Long primaryRoleId;
 }

@@ -49,6 +49,8 @@ public class BookController {
         model.addAttribute("categories", categoryService.listEnabled());
         model.addAttribute("q", query);
         model.addAttribute("pageQuery", buildQuery(query));
+        model.addAttribute("viewQueryCard", buildViewQuery(query, "card"));
+        model.addAttribute("viewQueryList", buildViewQuery(query, "list"));
         return "front/book-list";
     }
 
@@ -179,6 +181,9 @@ public class BookController {
 
     private String buildQuery(BookQueryDTO q) {
         StringBuilder sb = new StringBuilder("/book/list?size=").append(q.safeSize());
+        if ("list".equals(q.safeView())) {
+            sb.append("&view=list");
+        }
         if (q.getKeyword() != null && !q.getKeyword().isEmpty()) {
             sb.append("&keyword=").append(URLEncoder.encode(q.getKeyword(), StandardCharsets.UTF_8));
         }
@@ -192,5 +197,11 @@ public class BookController {
             sb.append("&sort=").append(q.getSort());
         }
         return sb.toString();
+    }
+
+    private String buildViewQuery(BookQueryDTO q, String view) {
+        String base = buildQuery(q);
+        String withoutView = base.replace("&view=list", "");
+        return "list".equals(view) ? withoutView + "&view=list" : withoutView;
     }
 }

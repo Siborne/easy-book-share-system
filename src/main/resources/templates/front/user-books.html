@@ -60,12 +60,12 @@
                     <a class="btn btn-ghost btn-sm" th:href="@{/book/edit/{id}(id=${b.id})}">编辑</a>
                     <form class="inline-form" th:if="${b.status == 1}"
                           th:action="@{/book/offline/{id}(id=${b.id})}" method="post"
-                          onsubmit="return confirm('确认下架？')">
+                          data-confirm="确认下架？">
                         <button class="btn btn-ghost btn-sm" type="submit">下架</button>
                     </form>
                     <form class="inline-form" th:if="${b.status != 2}"
                           th:action="@{/book/delete/{id}(id=${b.id})}" method="post"
-                          onsubmit="return confirm('确认删除？删除后不可恢复。')">
+                          data-confirm="确认删除？删除后不可恢复。">
                         <button class="btn btn-danger btn-sm" type="submit">删除</button>
                     </form>
                 </td>
@@ -82,5 +82,6 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 </body>
 </html>

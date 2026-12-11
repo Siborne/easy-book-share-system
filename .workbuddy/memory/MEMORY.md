@@ -1,7 +1,7 @@
 # 项目长期记忆
 
 ## 项目
-- 名称：图书漂流与借阅共享系统（`book-share`），路径 `S:\Sto-box\700-project\book-share-system`
+- 名称：阅渡 · 图书漂流共享系统（`book-share`，品牌字「渡」），路径 `S:\Sto-box\700-project\book-share-system`
 - 远端：`https://github.com/Siborne/easy-book-share-system.git`，分支 `main`，MIT 许可
 - 定位：课程设计，单体分层 + Thymeleaf；文档见 `docs/01~05`，进度以 `docs/04` 为准
 - 代码状态：主链路已落地，阶段 9 消息链路、阶段 10 缓存与图表均已联调通过
@@ -24,6 +24,10 @@
 - 权限标识细粒度：`sys:user`/`sys:role`/`sys:menu`
 - 验证脚本集中在 `scripts/`，统一 `pwsh -File scripts\verify-*.ps1`
 - 含中文字面量的 `.ps1` 必须 UTF-8 带 BOM，否则 PowerShell 5.1 解析报错
+- 危险操作用 `form[data-confirm]` + `layout/base :: confirmDialog`，禁止 `onsubmit=confirm()`；需要填原因用 `data-confirm-extra`
+- 角色含 `ROLE_SUPER_ADMIN`，默认 admin(id=1) 归属它；用户角色是单选下拉（`primaryRoleId`），管理员可发布图书
+- 图书广场默认 `size=15`，`view=card|list`；首页热门 5 本、最新 10 本，公告自动轮播
+- 后台标题下不放说明性 `p.muted`
 
 ## 代码结构（2026-12-11 重构后，以此为准）
 ```
@@ -57,6 +61,7 @@ com.example.bookshare
   `verify-cache.ps1`（29 项）、`verify-auth-lock.ps1`（18 项）、`verify-overdue-scan.ps1`（6 项）、
   `verify-dead-letter.ps1`（5 项）
 - 当前 88/129（68.2%）；阶段 0~10 除 T-001、T-101~T-106、T-108、T-201、T-204~T-210、T-610、T-611 外均已勾选
+- 已知坑：`BookListVO` 原先没有 `description`，列表视图引用会 500；已在 VO 与 `BookMapper.xml` 的 `selectBookPage` / `selectHotByIds` 补 `b.description`
 - 演示数据：`sql/data-demo.sql`（28 本书 + 借阅/收藏/书评/留言/站内信），封面在 `static/img/covers/c01~c24.jpg`，库中存 `/img/covers/cXX.jpg`
 - 未完成：阶段 11 测试（T-1101~T-1113）、阶段 12 交付（T-1201~T-1210）
 - 下一步：单测与安全/性能验证 → 部署手册、README、验收材料

@@ -7,7 +7,7 @@
 
 | 项目 | 内容 |
 |------|------|
-| 项目目标 | 图书漂流与借阅共享系统（课程设计）。用户发布图书并选择借阅或漂流模式，他人申请借阅，管理员审核图书并监管借阅，形成发布、审核、借阅、归还、评价的闭环。 |
+| 项目目标 | 阅渡 · 图书漂流共享系统（课程设计）。用户发布图书并选择借阅或漂流模式，他人申请借阅，管理员审核图书并监管借阅，形成发布、审核、借阅、归还、评价的闭环。 |
 | 技术栈 / 运行时 | Java 11、Spring Boot 2.7.18（Web / Security 5.7 / Validation / Data Redis / AMQP）、Thymeleaf、MyBatis-Plus 3.5.3.2、MySQL 8.0、Redis 7、RabbitMQ 3.12、Maven。不引入 JSP、Jakarta、Spring Security 6。 |
 | 包管理器 | Maven（`pom.xml`）。 |
 | 安装依赖 | `mvn -q -DskipTests package`（首次需联网下载依赖）。 |
@@ -53,6 +53,12 @@
 - 列表缩略图必须写成 `<div class="thumb"><div th:replace="~{fragments/cover :: cover(...)}"></div></div>`；`th:replace` 会替换宿主元素，把 `thumb` 直接写在同一个 `div` 上会让封面按原尺寸铺开。
 - 未读数以库为准（`MessageServiceImpl.unreadCount`），Redis 只做写穿缓存；不要改回"只读缓存 + 增量"的写法，否则 SQL 清理数据后红点不会消失。
 - 后台增删改统一用 `dialog.admin-dialog` + `static/js/admin-dialog.js`：列表页右上角放一个新增按钮，编辑按钮带 `data-dialog-open` 与 `data-*` 回填字段；新增与编辑复用同一个表单，需要不同提交地址时用 `data-create-action` / `data-edit-action`（`{id}` 占位）。不要再写 `details.inline-edit` 内联浮层或页面顶部常驻表单。
+- 危险操作一律写 `form[data-confirm]`，不要再用 `onsubmit="return confirm(...)"`；需要填写原因时加 `data-confirm-extra="remark"`（表单内保留同名 hidden 或 input），危险按钮加 `data-confirm-danger="true"`。每个含表单的页面都要在 footer 后插入 `<div th:replace="~{layout/base :: confirmDialog}"></div>`。
+- 图书广场 `size` 默认 15，视图用 `view=card|list`（`BookQueryDTO#safeView()`）；新增列表页要同时提供卡片与列表两套 DOM，不要只改 CSS。
+- 顶栏不再单列「我的申请 / 收到的申请」，统一入口是 `/user/borrows`（`tab=mine|received`）；后台导航只渲染 `session.menus`，入口是 `/admin/dashboard`。
+- 角色模型含 `ROLE_SUPER_ADMIN`：`/admin/**` 放行 `ADMIN` 与 `SUPER_ADMIN`，内置 `admin`（id=1）角色不可改、账号不可删；用户角色是单选下拉，`UserListVO#primaryRoleId` 取最高权限角色。改角色相关逻辑时同步 `sql/migration-super-admin.sql`。
+- 后台页面标题下不要再放说明性 `p.muted`；需要解释的规则写进弹窗 placeholder 或文档。
+- 首页热门取前 5、最新上架取前 10；公告是自动轮播（`static/js/notice-carousel.js`），不要再改回静态列表。
 - 演示封面放在 `static/img/covers/`，库中存 `/img/covers/cXX.jpg`；不要写进上传目录，否则容器重建后图片丢失。
 - 测试脚本发布图书必须带 `coverPath=/img/covers/c01.jpg`；跑完脚本用 `sql/cleanup-test-data.sql` 清理测试账号与图书，并删除 `msg:unread:*` 键。
 - 踩坑后把结论补进 `docs/04` 的附录或 `.workbuddy/memory/MEMORY.md`，同时修正过时的规则，不要只加不减。

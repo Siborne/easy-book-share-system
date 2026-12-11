@@ -10,6 +10,7 @@ public class BookListVO {
     private Long id;
     private String title;
     private String author;
+    private String description;
     private String coverPath;
     private Integer mode;
     private Integer status;

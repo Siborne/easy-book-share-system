@@ -5,9 +5,33 @@
 <header th:replace="~{layout/base :: nav}"></header>
 
 <main class="container section">
-    <div class="page-head">
-        <h1>图书广场</h1>
-        <p class="muted">共 <span th:text="${page.total}">0</span> 本已上架图书</p>
+    <div class="page-head row-between">
+        <div>
+            <h1>图书广场</h1>
+            <p class="muted">共 <span th:text="${page.total}">0</span> 本已上架图书，每页 15 条</p>
+        </div>
+        <div class="view-switch" role="group" aria-label="显示方式">
+            <a class="view-switch-btn" th:classappend="${q.safeView() == 'card'} ? 'is-active'"
+               th:href="@{${viewQueryCard}}" title="卡片视图" aria-label="卡片视图">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="1" y="1" width="6" height="6" rx="1.5"></rect>
+                    <rect x="9" y="1" width="6" height="6" rx="1.5"></rect>
+                    <rect x="1" y="9" width="6" height="6" rx="1.5"></rect>
+                    <rect x="9" y="9" width="6" height="6" rx="1.5"></rect>
+                </svg>
+            </a>
+            <a class="view-switch-btn" th:classappend="${q.safeView() == 'list'} ? ' is-active'"
+               th:href="@{${viewQueryList}}" title="列表视图" aria-label="列表视图">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="1" y="2" width="3" height="3" rx="1"></rect>
+                    <rect x="6" y="2.75" width="9" height="1.5" rx=".75"></rect>
+                    <rect x="1" y="6.5" width="3" height="3" rx="1"></rect>
+                    <rect x="6" y="7.25" width="9" height="1.5" rx=".75"></rect>
+                    <rect x="1" y="11" width="3" height="3" rx="1"></rect>
+                    <rect x="6" y="11.75" width="9" height="1.5" rx=".75"></rect>
+                </svg>
+            </a>
+        </div>
     </div>
 
     <form class="filter-bar" th:action="@{/book/list}" method="get">
@@ -28,15 +52,37 @@
             <option value="hot" th:selected="${q.sort == 'hot'}">浏览最多</option>
             <option value="favorite" th:selected="${q.sort == 'favorite'}">收藏最多</option>
         </select>
-        <input type="hidden" name="size" th:value="${q.safeSize()}">
+        <input type="hidden" name="size" value="15">
+        <input type="hidden" name="view" th:value="${q.safeView()}">
         <button class="btn btn-primary" type="submit">筛选</button>
         <a class="btn btn-ghost" th:href="@{/book/list}">重置</a>
     </form>
 
-    <div class="book-grid" th:if="${!page.records.isEmpty()}">
+    <div class="book-grid" th:if="${!page.records.isEmpty() and q.safeView() == 'card'}">
         <div th:each="b : ${page.records}">
             <div th:replace="~{fragments/card :: card(${b})}"></div>
         </div>
+    </div>
+
+    <div class="book-list" th:if="${!page.records.isEmpty() and q.safeView() == 'list'}">
+        <a class="book-row" th:each="b : ${page.records}" th:href="@{/book/detail/{id}(id=${b.id})}">
+            <div class="book-row-cover">
+                <div th:replace="~{fragments/cover :: cover(${b.coverPath}, ${b.title})}"></div>
+            </div>
+            <div class="book-row-main">
+                <h3 th:text="${b.title}">书名</h3>
+                <p class="muted small" th:text="${b.author != null and b.author != '' ? b.author : '佚名'}">作者</p>
+                <p class="book-row-desc" th:text="${b.description != null and b.description != '' ? b.description : '暂无简介'}">简介</p>
+            </div>
+            <div class="book-row-side">
+                <span class="tag tag-ghost" th:text="${b.categoryName}">分类</span>
+                <span class="tag" th:classappend="${' tag-s' + b.status}"
+                      th:text="${T(com.example.bookshare.common.enums.BookStatus).descOf(b.status)}">状态</span>
+                <span class="muted small"
+                      th:text="${T(com.example.bookshare.common.enums.BookMode).descOf(b.mode)}">模式</span>
+                <span class="muted small" th:text="${b.viewCount + ' 次浏览'}">0 次浏览</span>
+            </div>
+        </a>
     </div>
     <div class="empty" th:if="${page.records.isEmpty()}">
         没有符合条件的图书，换个关键词或分类试试。
@@ -46,5 +92,6 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 </body>
 </html>

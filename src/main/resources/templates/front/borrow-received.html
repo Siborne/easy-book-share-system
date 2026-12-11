@@ -16,9 +16,9 @@
 
     <div class="tabs">
         <a th:href="@{/user/borrows(tab='mine')}"
-           th:classappend="${tab == 'mine'} ? 'active'">我借入的</a>
+           th:classappend="${tab == 'mine'} ? 'active'">我的申请</a>
         <a th:href="@{/user/borrows(tab='received')}"
-           th:classappend="${tab == 'received'} ? 'active'">我收到的申请</a>
+           th:classappend="${tab == 'received'} ? 'active'">收到的申请</a>
     </div>
 
     <div class="tabs">
@@ -84,7 +84,7 @@
                             <button class="btn btn-primary btn-sm" type="submit">通过</button>
                         </form>
                         <form class="inline-form audit-reject" th:action="@{/user/borrows/audit/{id}(id=${r.id})}" method="post"
-                              onsubmit="return confirm('确认拒绝这个申请？')">
+                              data-confirm="确认拒绝这个申请？">
                             <input type="hidden" name="pass" value="false">
                             <input type="text" name="remark" placeholder="拒绝原因（必填）" maxlength="200" required>
                             <button class="btn btn-danger btn-sm" type="submit">拒绝</button>
@@ -97,7 +97,7 @@
                         </form>
                         <form class="inline-form audit-reject"
                               th:action="@{/user/borrows/reject-return/{id}(id=${r.id})}" method="post"
-                              onsubmit="return confirm('确认驳回归还？')">
+                              data-confirm="确认驳回归还？">
                             <input type="text" name="remark" placeholder="驳回原因（必填）" maxlength="200" required>
                             <button class="btn btn-danger btn-sm" type="submit">驳回归还</button>
                         </form>
@@ -118,5 +118,6 @@
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
 </body>
 </html>

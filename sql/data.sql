@@ -5,7 +5,7 @@
 --       已存在的行不会被覆盖（避免把改过的密码重置回初始值）。
 --
 -- 演示账号（仅课程环境使用，生产环境首次登录后必须改密）：
---   admin  / 123456   管理员（ROLE_ADMIN）
+--   admin  / 123456   超级管理员（ROLE_SUPER_ADMIN）
 --   reader / 123456   普通用户（ROLE_USER）
 --
 -- 密码哈希由 BCrypt(强度10) 现场生成并用 checkpw 验证通过。
@@ -24,11 +24,12 @@ INSERT IGNORE INTO sys_user (id, username, password, nickname, email, status) VA
 -- ---------- 角色 ----------
 INSERT IGNORE INTO sys_role (id, role_name, role_code, remark) VALUES
  (1, '普通用户', 'ROLE_USER',  '默认角色，参与借阅与漂流'),
- (2, '管理员',   'ROLE_ADMIN', '后台管理');
+ (2, '管理员',   'ROLE_ADMIN', '后台管理'),
+ (3, '超级管理员', 'ROLE_SUPER_ADMIN', '系统内置最高权限，默认 admin 使用');
 
 -- ---------- 用户-角色 ----------
 INSERT IGNORE INTO sys_user_role (user_id, role_id) VALUES
- (1, 2),
+ (1, 3),
  (2, 1);
 
 -- ---------- 菜单/权限 ----------
@@ -59,6 +60,11 @@ INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
  (2, 1), (2, 11), (2, 12), (2, 13), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7),
  (2, 101), (2, 102), (2, 103), (2, 104), (2, 105), (2, 106);
 
+-- SUPER_ADMIN：与 ADMIN 相同的全部导航与按钮
+INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
+ (3, 1), (3, 11), (3, 12), (3, 13), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (3, 7),
+ (3, 101), (3, 102), (3, 103), (3, 104), (3, 105), (3, 106);
+
 -- USER：仅前台按钮权限，不含任何后台导航
 INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
  (1, 101), (1, 102), (1, 103), (1, 104), (1, 105);
@@ -74,7 +80,7 @@ INSERT IGNORE INTO book_category (id, name, sort, status) VALUES
 
 -- ---------- 公告 ----------
 INSERT IGNORE INTO notice (id, title, content, admin_id, top_flag, status) VALUES
- (1, '欢迎使用图书漂流与借阅共享系统',
+ (1, '欢迎使用阅渡 · 图书漂流共享系统',
      '本平台支持「借阅（有借有还）」与「漂流（无偿传递）」两种模式。发布图书需管理员审核通过后才会在前台展示，请如实填写图书信息。',
      1, 1, 1),
  (2, '图书发布与借阅规则说明',
