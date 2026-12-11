@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookshare.mapper.BorrowRecordMapper">
+
+    <!-- 列表：JOIN 图书，昵称由 Service 批量补充，避免每行再查一次用户 -->
+    <select id="selectBorrowPage" resultType="com.example.bookshare.model.vo.BorrowListVO">
+        SELECT r.id,
+               r.book_id,
+               b.title AS book_title,
+               b.cover_path AS book_cover,
+               r.owner_id,
+               r.borrower_id,
+               r.mode,
+               r.status,
+               r.apply_remark,
+               r.audit_remark,
+               r.apply_time,
+               r.due_time,
+               r.overdue_flag
+        FROM borrow_record r
+        LEFT JOIN book b ON b.id = r.book_id
+        WHERE r.deleted = 0
+        <if test="q.bookId != null">
+            AND r.book_id = #{q.bookId}
+        </if>
+        <if test="q.ownerId != null">
+            AND r.owner_id = #{q.ownerId}
+        </if>
+        <if test="q.borrowerId != null">
+            AND r.borrower_id = #{q.borrowerId}
+        </if>
+        <if test="q.status != null">
+            AND r.status = #{q.status}
+        </if>
+        <if test="q.mode != null">
+            AND r.mode = #{q.mode}
+        </if>
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (b.title LIKE CONCAT('%', #{q.keyword}, '%')
+                OR r.apply_remark LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        ORDER BY r.apply_time DESC, r.id DESC
+    </select>
+</mapper>

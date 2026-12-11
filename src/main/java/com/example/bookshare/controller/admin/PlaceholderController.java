@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class PlaceholderController {
 
     @GetMapping({"/admin/dashboard", "/admin/user", "/admin/role", "/admin/menu",
-            "/admin/notice", "/admin/borrow", "/admin/review",
-            "/user/borrows", "/user/favorites", "/user/messages"})
+            "/admin/notice", "/admin/review",
+            "/user/favorites", "/user/messages"})
     public String placeholder() {
         return "placeholder";
     }

@@ -62,12 +62,20 @@
                     <button class="btn btn-ghost" type="submit">下架</button>
                 </form>
 
-                <button sec:authorize="isAuthenticated()" th:if="${!isOwner and book.status == 1}"
-                        class="btn btn-primary" disabled
-                        title="借阅与漂流模块尚未实现">申请借阅（建设中）</button>
+                <form sec:authorize="isAuthenticated()" th:if="${!isOwner and book.status == 1}"
+                      th:action="@{/user/borrows/apply}" method="post" class="apply-form">
+                    <input type="hidden" name="bookId" th:value="${book.id}">
+                    <input type="text" name="remark" maxlength="200"
+                           th:placeholder="${book.mode == 2 ? '申请留言（选填，交换内容请写在这里）' : '申请留言（选填）'}">
+                    <button class="btn btn-primary" type="submit"
+                            th:text="${book.mode == 2 ? '申请漂流' : '申请借阅'}">申请借阅</button>
+                </form>
 
-                <span sec:authorize="isAuthenticated()" th:if="${!isOwner and book.status == 2}"
-                      class="muted">该图书当前已被借出</span>
+                <span sec:authorize="isAuthenticated()"
+                      th:if="${!isOwner and (book.status == 2 or book.status == 0 or book.status == 3 or book.status == 4)}"
+                      class="muted"
+                      th:text="${book.status == 2 ? (book.mode == 2 ? '该图书正在漂流中' : '该图书当前已被借出') : '该图书当前不可申请'}">
+                    该图书当前已被借出</span>
 
                 <a class="btn btn-ghost" th:href="@{/book/list}">返回列表</a>
             </div>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('我的借阅')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main class="container section">
+    <div class="page-head row-between">
+        <div>
+            <h1>我的借阅</h1>
+            <p class="muted">共 <span th:text="${page.total}">0</span> 条</p>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <div class="tabs">
+        <a th:href="@{/user/borrows(tab='mine')}"
+           th:classappend="${tab == 'mine'} ? 'active'">我借入的</a>
+        <a th:href="@{/user/borrows(tab='received')}"
+           th:classappend="${tab == 'received'} ? 'active'">我收到的申请</a>
+    </div>
+
+    <div class="tabs">
+        <a th:href="@{/user/borrows(tab='mine')}"
+           th:classappend="${status == null} ? 'active'">全部</a>
+        <a th:href="@{/user/borrows(tab='mine', status=0)}"
+           th:classappend="${status != null and status == 0} ? 'active'">待审核</a>
+        <a th:href="@{/user/borrows(tab='mine', status=1)}"
+           th:classappend="${status != null and status == 1} ? 'active'">借出中</a>
+        <a th:href="@{/user/borrows(tab='mine', status=2)}"
+           th:classappend="${status != null and status == 2} ? 'active'">待确认归还</a>
+        <a th:href="@{/user/borrows(tab='mine', status=3)}"
+           th:classappend="${status != null and status == 3} ? 'active'">已完成</a>
+        <a th:href="@{/user/borrows(tab='mine', status=4)}"
+           th:classappend="${status != null and status == 4} ? 'active'">已拒绝</a>
+        <a th:href="@{/user/borrows(tab='mine', status=5)}"
+           th:classappend="${status != null and status == 5} ? 'active'">已取消</a>
+        <a th:href="@{/user/borrows(tab='mine', status=6)}"
+           th:classappend="${status != null and status == 6} ? 'active'">已逾期</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>图书</th>
+                <th>对方</th>
+                <th>模式</th>
+                <th>状态</th>
+                <th>申请时间</th>
+                <th>应还日期</th>
+                <th class="right">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${page.records}">
+                <td>
+                    <div class="cell-book">
+                        <div class="thumb" th:replace="~{fragments/cover :: cover(${r.bookCover}, ${r.bookTitle})}"></div>
+                        <div>
+                            <a class="cell-title" th:href="@{/book/detail/{id}(id=${r.bookId})}"
+                               th:text="${r.bookTitle}">书名</a>
+                        </div>
+                    </div>
+                </td>
+                <td th:text="${r.ownerName}">对方</td>
+                <td th:text="${r.mode == 2 ? '漂流' : '借阅'}">模式</td>
+                <td>
+                    <span class="tag" th:classappend="${' tag-s' + r.status}"
+                          th:text="${r.statusName}">状态</span>
+                </td>
+                <td class="small" th:text="${#temporals.format(r.applyTime, 'MM-dd HH:mm')}">-</td>
+                <td>
+                    <span th:if="${r.mode != 2}"
+                          th:text="${r.dueTime != null ? #temporals.format(r.dueTime, 'yyyy-MM-dd HH:mm') : '—'}">-</span>
+                    <span th:if="${r.mode == 2}">—</span>
+                    <span class="tag tag-s6" th:if="${r.overdueFlag != null and r.overdueFlag == 1}">逾期</span>
+                </td>
+                <td class="right">
+                    <form class="inline-form" th:if="${r.status == 0}"
+                          th:action="@{/borrow/cancel/{id}(id=${r.id})}" method="post"
+                          onsubmit="return confirm('确认取消申请？')">
+                        <button class="btn btn-ghost btn-sm" type="submit">取消申请</button>
+                    </form>
+
+                    <form class="inline-form"
+                          th:if="${(r.status == 1 and r.mode == 1) or r.status == 6}"
+                          th:action="@{/borrow/return/{id}(id=${r.id})}" method="post"
+                          onsubmit="return confirm('确认申请归还？')">
+                        <button class="btn btn-primary btn-sm" type="submit">申请归还</button>
+                    </form>
+
+                    <form class="inline-form" th:if="${r.status == 1 and r.mode == 2}"
+                          th:action="@{/borrow/drift-confirm/{id}(id=${r.id})}" method="post"
+                          onsubmit="return confirm('确认已收到漂流图书？')">
+                        <button class="btn btn-primary btn-sm" type="submit">确认收到</button>
+                    </form>
+
+                    <span class="muted small" th:if="${r.status == 2}">等待所有者确认</span>
+                    <span th:if="${r.status == 3 or r.status == 4 or r.status == 5}">-</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${page.records.isEmpty()}">
+        你还没有借阅记录。
+    </div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

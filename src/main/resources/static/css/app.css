@@ -465,6 +465,16 @@ p {
     color: var(--muted);
 }
 
+.tag-s5 {
+    background: #f1f1ee;
+    color: #8a8f88;
+}
+
+.tag-s6 {
+    background: #fbeceb;
+    color: var(--danger);
+}
+
 .tag-row {
     display: flex;
     gap: 8px;
@@ -599,6 +609,16 @@ textarea {
     align-items: center;
     padding-top: 18px;
     border-top: 1px solid var(--line);
+}
+
+.apply-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.apply-form input[type=text] {
+    width: 240px;
 }
 
 .desc {

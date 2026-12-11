@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('收到的申请')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main class="container section">
+    <div class="page-head row-between">
+        <div>
+            <h1>收到的申请</h1>
+            <p class="muted">共 <span th:text="${page.total}">0</span> 条</p>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <div class="tabs">
+        <a th:href="@{/user/borrows(tab='mine')}"
+           th:classappend="${tab == 'mine'} ? 'active'">我借入的</a>
+        <a th:href="@{/user/borrows(tab='received')}"
+           th:classappend="${tab == 'received'} ? 'active'">我收到的申请</a>
+    </div>
+
+    <div class="tabs">
+        <a th:href="@{/user/borrows(tab='received')}"
+           th:classappend="${status == null} ? 'active'">全部</a>
+        <a th:href="@{/user/borrows(tab='received', status=0)}"
+           th:classappend="${status != null and status == 0} ? 'active'">待审核</a>
+        <a th:href="@{/user/borrows(tab='received', status=1)}"
+           th:classappend="${status != null and status == 1} ? 'active'">借出中</a>
+        <a th:href="@{/user/borrows(tab='received', status=2)}"
+           th:classappend="${status != null and status == 2} ? 'active'">待确认归还</a>
+        <a th:href="@{/user/borrows(tab='received', status=3)}"
+           th:classappend="${status != null and status == 3} ? 'active'">已完成</a>
+        <a th:href="@{/user/borrows(tab='received', status=4)}"
+           th:classappend="${status != null and status == 4} ? 'active'">已拒绝</a>
+        <a th:href="@{/user/borrows(tab='received', status=5)}"
+           th:classappend="${status != null and status == 5} ? 'active'">已取消</a>
+        <a th:href="@{/user/borrows(tab='received', status=6)}"
+           th:classappend="${status != null and status == 6} ? 'active'">已逾期</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!page.records.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>图书</th>
+                <th>申请人</th>
+                <th>模式</th>
+                <th>状态</th>
+                <th>申请留言</th>
+                <th>申请时间</th>
+                <th class="right">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${page.records}">
+                <td>
+                    <div class="cell-book">
+                        <div class="thumb" th:replace="~{fragments/cover :: cover(${r.bookCover}, ${r.bookTitle})}"></div>
+                        <div>
+                            <a class="cell-title" th:href="@{/book/detail/{id}(id=${r.bookId})}"
+                               th:text="${r.bookTitle}">书名</a>
+                        </div>
+                    </div>
+                </td>
+                <td th:text="${r.borrowerName}">申请人</td>
+                <td th:text="${r.mode == 2 ? '漂流' : '借阅'}">模式</td>
+                <td>
+                    <span class="tag" th:classappend="${' tag-s' + r.status}"
+                          th:text="${r.statusName}">状态</span>
+                </td>
+                <td>
+                    <div class="muted small"
+                         th:text="${r.applyRemark != null and r.applyRemark != '' ? r.applyRemark : '—'}">留言</div>
+                    <div class="muted small" th:if="${r.auditRemark != null and r.auditRemark != ''}"
+                         th:text="'审核意见：' + ${r.auditRemark}">审核意见</div>
+                </td>
+                <td class="small" th:text="${#temporals.format(r.applyTime, 'MM-dd HH:mm')}">-</td>
+                <td class="right">
+                    <div th:if="${r.status == 0}" class="audit-actions">
+                        <form class="inline-form" th:action="@{/borrow/audit/{id}(id=${r.id})}" method="post">
+                            <input type="hidden" name="pass" value="true">
+                            <button class="btn btn-primary btn-sm" type="submit">通过</button>
+                        </form>
+                        <form class="inline-form audit-reject" th:action="@{/borrow/audit/{id}(id=${r.id})}" method="post"
+                              onsubmit="return confirm('确认拒绝这个申请？')">
+                            <input type="hidden" name="pass" value="false">
+                            <input type="text" name="remark" placeholder="拒绝原因（必填）" maxlength="200" required>
+                            <button class="btn btn-danger btn-sm" type="submit">拒绝</button>
+                        </form>
+                    </div>
+
+                    <div th:if="${r.status == 2}" class="audit-actions">
+                        <form class="inline-form" th:action="@{/borrow/confirm-return/{id}(id=${r.id})}" method="post">
+                            <button class="btn btn-primary btn-sm" type="submit">确认归还</button>
+                        </form>
+                        <form class="inline-form audit-reject"
+                              th:action="@{/borrow/reject-return/{id}(id=${r.id})}" method="post"
+                              onsubmit="return confirm('确认驳回归还？')">
+                            <input type="text" name="remark" placeholder="驳回原因（必填）" maxlength="200" required>
+                            <button class="btn btn-danger btn-sm" type="submit">驳回归还</button>
+                        </form>
+                    </div>
+
+                    <span th:if="${r.status != 0 and r.status != 2}">-</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${page.records.isEmpty()}">
+        暂时没有收到申请。
+    </div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
