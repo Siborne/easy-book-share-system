@@ -139,6 +139,7 @@ $publish = Invoke-Curl @('-b', $readerJar, '-X', 'POST', "$BaseUrl/book/publish"
     '--data-urlencode', 'categoryId=1',
     '--data-urlencode', 'mode=1',
     '--data-urlencode', 'borrowDays=7',
+    '--data-urlencode', 'coverPath=/img/covers/c01.jpg',
     '--data-urlencode', (New-FormField 'description' '缓存验证用'))
 $bookId = [long](Invoke-Sql "use book_share; select id from book order by id desc limit 1;")
 Assert-That "测试图书已发布 (id=$bookId)" (
@@ -180,7 +181,8 @@ Invoke-Curl @('-b', $readerJar, '-X', 'POST', "$BaseUrl/book/edit/$bookId",
     '--data-urlencode', (New-FormField 'author' '缓存作者'),
     '--data-urlencode', 'categoryId=1',
     '--data-urlencode', 'mode=1',
-    '--data-urlencode', 'borrowDays=7') | Out-Null
+    '--data-urlencode', 'borrowDays=7',
+    '--data-urlencode', 'coverPath=/img/covers/c01.jpg') | Out-Null
 $afterEdit = Invoke-Curl @("$BaseUrl/book/detail/$bookId")
 Assert-That '编辑后详情立即显示新标题' ($afterEdit.Body -match [regex]::Escape($newTitle))
 Start-Sleep -Seconds 11
@@ -195,7 +197,8 @@ Invoke-Curl @('-b', $readerJar, '-X', 'POST', "$BaseUrl/book/edit/$bookId",
     '--data-urlencode', (New-FormField 'author' '缓存作者'),
     '--data-urlencode', 'categoryId=1',
     '--data-urlencode', 'mode=2',
-    '--data-urlencode', 'borrowDays=7') | Out-Null
+    '--data-urlencode', 'borrowDays=7',
+    '--data-urlencode', 'coverPath=/img/covers/c01.jpg') | Out-Null
 $pending = Invoke-Sql "use book_share; select status from book where id=$bookId;"
 $adminToken2 = Get-Token $adminJar '/admin/books'
 Invoke-Curl @('-b', $adminJar, '-X', 'POST', "$BaseUrl/admin/books/audit",

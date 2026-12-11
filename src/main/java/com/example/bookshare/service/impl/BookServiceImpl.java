@@ -40,6 +40,9 @@ public class BookServiceImpl implements BookService {
     private static final java.util.List<Integer> ACTIVE_STATUS =
             Arrays.asList(0, 1, 2, 6);
 
+    /** 未上传封面时的默认图，避免列表出现空白占位。 */
+    private static final String DEFAULT_COVER_PATH = "/img/covers/c01.jpg";
+
     private final BookMapper bookMapper;
     private final BorrowRecordMapper borrowRecordMapper;
     private final StringRedisTemplate stringRedisTemplate;
@@ -104,6 +107,9 @@ public class BookServiceImpl implements BookService {
     public void publish(BookSaveDTO dto, Long ownerId) {
         Book book = new Book();
         applyDto(book, dto);
+        if (!StringUtils.hasText(book.getCoverPath())) {
+            book.setCoverPath(DEFAULT_COVER_PATH);
+        }
         book.setOwnerId(ownerId);
         book.setStatus(BookStatus.PENDING.getCode());
         book.setViewCount(0);

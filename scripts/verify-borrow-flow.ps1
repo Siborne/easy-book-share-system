@@ -118,6 +118,7 @@ $publish = Invoke-Curl @('-b', $readerJar, '-X', 'POST', "$BaseUrl/book/publish"
     '--data-urlencode', 'categoryId=1',
     '--data-urlencode', 'mode=1',
     '--data-urlencode', 'borrowDays=3',
+    '--data-urlencode', 'coverPath=/img/covers/c01.jpg',
     '--data-urlencode', $descField)
 Assert-That "发布图书 ($title)" ($publish.Status -eq '200' -or $publish.Redirect -match '/user/books')
 
@@ -246,6 +247,7 @@ $driftPublish = Invoke-Curl @('-b', $readerJar, '-X', 'POST', "$BaseUrl/book/pub
     '--data-urlencode', 'categoryId=2',
     '--data-urlencode', 'mode=2',
     '--data-urlencode', 'borrowDays=30',
+    '--data-urlencode', 'coverPath=/img/covers/c01.jpg',
     '--data-urlencode', 'description=drift-test')
 $driftBookId = Invoke-Sql "use book_share; select id from book order by id desc limit 1;"
 $driftBook = Invoke-Sql "use book_share; select id, mode from book order by id desc limit 1;"
@@ -292,7 +294,8 @@ Invoke-Curl @('-b', $readerJar, '-X', 'POST', "$BaseUrl/book/publish",
     '--data-urlencode', 'author=reject',
     '--data-urlencode', 'categoryId=3',
     '--data-urlencode', 'mode=1',
-    '--data-urlencode', 'borrowDays=5') | Out-Null
+    '--data-urlencode', 'borrowDays=5',
+    '--data-urlencode', 'coverPath=/img/covers/c01.jpg') | Out-Null
 $rejectBookId = Invoke-Sql "use book_share; select id from book order by id desc limit 1;"
 $adminToken3 = Get-Token $adminJar '/admin/books'
 Invoke-Curl @('-b', $adminJar, '-X', 'POST', "$BaseUrl/admin/books/audit",

@@ -142,6 +142,7 @@ $publish = Invoke-Curl @('-b', $readerJar, '-X', 'POST', "$BaseUrl/book/publish"
     '--data-urlencode', 'categoryId=1',
     '--data-urlencode', 'mode=1',
     '--data-urlencode', 'borrowDays=1',
+    '--data-urlencode', 'coverPath=/img/covers/c01.jpg',
     '--data-urlencode', (New-Field 'description' 'MQ 通知验证'))
 Assert-That '发布图书' ($publish.Status -eq '200' -or $publish.Redirect -match '/user/books')
 

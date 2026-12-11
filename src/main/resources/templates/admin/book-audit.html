@@ -36,7 +36,7 @@
             <tr th:each="b : ${page.records}">
                 <td>
                     <div class="cell-book">
-                        <div class="thumb" th:replace="~{fragments/cover :: cover(${b.coverPath}, ${b.title})}"></div>
+                        <div class="thumb"><div th:replace="~{fragments/cover :: cover(${b.coverPath}, ${b.title})}"></div></div>
                         <div>
                             <a class="cell-title" th:href="@{/book/detail/{id}(id=${b.id})}" th:text="${b.title}">书名</a>
                             <div class="muted small" th:text="${b.author != null and b.author != '' ? b.author : '佚名'}">作者</div>

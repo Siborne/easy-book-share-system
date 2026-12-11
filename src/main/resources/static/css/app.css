@@ -939,12 +939,12 @@ textarea {
 body.admin-layout {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: 64px minmax(0, 1fr);
     grid-template-areas:
         "header header"
-        "nav    main"
-        "footer footer";
-    align-content: start;
-    min-height: 100vh;
+        "nav    main";
+    height: 100vh;
+    overflow: hidden;
 }
 
 body.admin-layout > .site-header {
@@ -953,10 +953,16 @@ body.admin-layout > .site-header {
 
 body.admin-layout > .admin-nav {
     grid-area: nav;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 body.admin-layout > main {
     grid-area: main;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     width: 100%;
     max-width: 1320px;
     padding-top: 32px;
@@ -966,7 +972,7 @@ body.admin-layout > main {
 }
 
 body.admin-layout > .site-footer {
-    grid-area: footer;
+    display: none;
 }
 
 body.admin-layout > .site-footer .container {
@@ -982,13 +988,9 @@ body.admin-layout > .site-footer .container {
 }
 
 .admin-nav-inner {
-    position: sticky;
-    top: 64px;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-height: calc(100vh - 64px);
-    overflow-y: auto;
     padding: 18px 10px 24px;
 }
 
@@ -1125,10 +1127,18 @@ body.admin-layout > .site-footer .container {
     background: var(--card-2);
 }
 
-.thumb .cover {
+.thumb .cover,
+.thumb > div {
     aspect-ratio: auto;
     width: 100%;
     height: 100%;
+}
+
+.thumb .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .thumb .cover-ph {
@@ -1241,6 +1251,9 @@ body.admin-layout > .site-footer .container {
     }
 
     body.admin-layout {
+        grid-template-rows: auto auto auto;
+        height: auto;
+        overflow: visible;
         grid-template-columns: 1fr;
         grid-template-areas:
             "header"
@@ -1250,15 +1263,18 @@ body.admin-layout > .site-footer .container {
     }
 
     body.admin-layout > main {
+        overflow-y: visible;
         padding-left: 24px;
         padding-right: 24px;
     }
 
+    body.admin-layout > .site-footer {
+        display: block;
+    }
+
     .admin-nav-inner {
-        position: static;
         flex-direction: row;
         flex-wrap: wrap;
-        max-height: none;
         padding: 10px 12px;
     }
 

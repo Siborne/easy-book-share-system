@@ -94,22 +94,11 @@ public class MessageServiceImpl implements MessageService {
 
     @Override
     public long unreadCount(Long userId) {
-        String key = RedisKeys.userUnread(userId);
-        try {
-            String cached = stringRedisTemplate.opsForValue().get(key);
-            if (cached != null) {
-                try {
-                    return Long.parseLong(cached);
-                } catch (NumberFormatException ignored) {
-                    stringRedisTemplate.delete(key);
-                }
-            }
-        } catch (RuntimeException e) {
-            return countFromDb(userId);
-        }
+        // 以库为准：缓存只用于同一请求内的快速读取，避免删除/清理数据后红点残留。
         long value = countFromDb(userId);
         try {
-            stringRedisTemplate.opsForValue().set(key, Long.toString(value), UNREAD_TTL);
+            stringRedisTemplate.opsForValue()
+                    .set(RedisKeys.userUnread(userId), Long.toString(value), UNREAD_TTL);
         } catch (RuntimeException e) {
             // 缓存不可用时仍返回库里的真实值
         }
@@ -125,12 +114,14 @@ public class MessageServiceImpl implements MessageService {
 
     /**
      * 新消息 +1。缓存不存在时不创建，避免把局部增量误当成全量未读数。
+     * 同时把缓存键的 TTL 续上，避免长期只读时缓存先过期、计数却仍是旧值。
      */
     private void incrementUnread(Long userId) {
         try {
             String key = RedisKeys.userUnread(userId);
             if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
                 stringRedisTemplate.opsForValue().increment(key);
+                stringRedisTemplate.expire(key, UNREAD_TTL);
             }
         } catch (RuntimeException e) {
             // 缓存失败由下次读取重建
@@ -147,14 +138,9 @@ public class MessageServiceImpl implements MessageService {
         }
         try {
             String key = RedisKeys.userUnread(userId);
-            String cached = stringRedisTemplate.opsForValue().get(key);
-            if (cached == null) {
-                return;
-            }
-            long remaining = Math.max(0L, Long.parseLong(cached) - delta);
-            stringRedisTemplate.opsForValue().set(key, Long.toString(remaining), UNREAD_TTL);
+            // 直接删除缓存，下一次读取按库重建；避免并发标记时把增量算错后长期不一致。
+            stringRedisTemplate.delete(key);
         } catch (RuntimeException e) {
-            // 解析失败或缓存不可用时删键，下次读取从库重建
             try {
                 stringRedisTemplate.delete(RedisKeys.userUnread(userId));
             } catch (RuntimeException ignored) {

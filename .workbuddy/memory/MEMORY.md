@@ -76,6 +76,9 @@ com.example.bookshare
 - 定时任务间隔都可用环境变量覆盖（`BOOK_VIEW_SYNC_*`、`BOOK_HOT_SYNC_*`、`BORROW_OVERDUE_SCAN_CRON`、`BOOK_DEAD_MONITOR_*`），验证脚本临时调短后必须恢复默认并重建 app
 - 演示封面不要放上传目录：容器重建后卷外的 `/app/upload/book` 内容会丢，`/img/covers/*` 走 classpath 静态资源才稳定
 - `data-demo.sql` 末尾会把 2001~2028 的 `create_time` 平移到执行时刻附近，否则旧回归数据会盖住首页“最新上架”
+- 列表缩略图不能把 `class="thumb"` 和 `th:replace` 写在同一个 `div`：`th:replace` 会替换宿主元素，必须外层 `thumb` + 内层 `th:replace`
+- 未读数以库为准，Redis 只写穿；`markRead`/`markAllRead` 直接删 `msg:unread:*` 键，SQL 清理数据后红点会自愈
+- 跑完 `verify-*.ps1` 用 `sql/cleanup-test-data.sql` 清测试账号与图书；测试脚本发布图书已统一带 `/img/covers/c01.jpg`
 
 ## 已知文档缺陷
 - `docs/03` §5.4 的 BCrypt 哈希不匹配 `123456`，已替换（见 docs/04 附录 D）

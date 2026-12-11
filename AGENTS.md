@@ -49,8 +49,11 @@
 - MQ 拓扑统一在 `config.RabbitConfig` 声明；生产者在 `service.impl` 内调用，消费者放 `mq` 包；消息体只放业务主键与必要快照，消费端按主键重新查库。
 - 站内信写入必须带 `messageId`，重复投递由 `uk_message_id` 与 Redis 幂等键双重兜底；浏览量消息只计数，不写 `message_log`（Q-09）。
 - 数据库口令只允许出现在 `application-dev.yml` 与 compose 环境变量（本地教学环境）；生产凭据走环境变量或 `application-prod.yml`（不入库）。
-- 后台页面统一用 `body.admin-layout` + `layout/base :: adminNav` 的左侧导航；导航项来自 `session.menus`，不要在前端硬编码后台菜单。
+- 后台页面统一用 `body.admin-layout` + `layout/base :: adminNav` 的 app shell：顶栏与侧栏固定，只有内容区滚动；导航项来自 `session.menus`，不要在前端硬编码后台菜单。
+- 列表缩略图必须写成 `<div class="thumb"><div th:replace="~{fragments/cover :: cover(...)}"></div></div>`；`th:replace` 会替换宿主元素，把 `thumb` 直接写在同一个 `div` 上会让封面按原尺寸铺开。
+- 未读数以库为准（`MessageServiceImpl.unreadCount`），Redis 只做写穿缓存；不要改回"只读缓存 + 增量"的写法，否则 SQL 清理数据后红点不会消失。
 - 演示封面放在 `static/img/covers/`，库中存 `/img/covers/cXX.jpg`；不要写进上传目录，否则容器重建后图片丢失。
+- 测试脚本发布图书必须带 `coverPath=/img/covers/c01.jpg`；跑完脚本用 `sql/cleanup-test-data.sql` 清理测试账号与图书，并删除 `msg:unread:*` 键。
 - 踩坑后把结论补进 `docs/04` 的附录或 `.workbuddy/memory/MEMORY.md`，同时修正过时的规则，不要只加不减。
 
 ### 0.2 当前状态（2026-12-11）

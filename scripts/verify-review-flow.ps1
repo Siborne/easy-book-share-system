@@ -130,6 +130,7 @@ function Publish-Book {
         '--data-urlencode', 'categoryId=1',
         '--data-urlencode', 'mode=1',
         '--data-urlencode', 'borrowDays=3',
+    '--data-urlencode', 'coverPath=/img/covers/c01.jpg',
         '--data-urlencode', $descField)
     $bookId = Invoke-Sql "use book_share; select max(id) from book;"
     Assert-That "发布图书 $Title (id=$bookId, http=$($result.Status))" ($bookId -match '^\d+$')
