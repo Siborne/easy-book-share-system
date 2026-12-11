@@ -42,6 +42,8 @@ com.example.bookshare
 ├─ util（FileUtils）
 ```
 - 表现层不设 `web` 聚合包：Google Java Style 只约束包名格式，不要求该包；已按此重构并回归
+- 后台页面统一 `body.admin-layout` + `layout/base :: adminNav` 的左侧导航，菜单取 `session.menus`，窄屏折叠为顶部横向
+- 前端视觉按项目级技能 `.agents/skills/apple-design` 重构：语义色、系统字体栈、分组背景、自动暗色，对比度 ≥ 4.5:1
 - 规范：`docs/05-架构与开发规范.md`；Checkstyle 绑在 `validate`，违规即构建失败
 - Service 必须接口 + impl；Controller 只依赖接口，不碰 Mapper
 - 新增 VO 时 Mapper XML 的 `resultType` 要写 `com.example.bookshare.model.vo.XxxVO`
@@ -55,6 +57,7 @@ com.example.bookshare
   `verify-cache.ps1`（29 项）、`verify-auth-lock.ps1`（18 项）、`verify-overdue-scan.ps1`（6 项）、
   `verify-dead-letter.ps1`（5 项）
 - 当前 88/129（68.2%）；阶段 0~10 除 T-001、T-101~T-106、T-108、T-201、T-204~T-210、T-610、T-611 外均已勾选
+- 演示数据：`sql/data-demo.sql`（28 本书 + 借阅/收藏/书评/留言/站内信），封面在 `static/img/covers/c01~c24.jpg`，库中存 `/img/covers/cXX.jpg`
 - 未完成：阶段 11 测试（T-1101~T-1113）、阶段 12 交付（T-1201~T-1210）
 - 下一步：单测与安全/性能验证 → 部署手册、README、验收材料
 
@@ -71,6 +74,8 @@ com.example.bookshare
 - 死信队列只监控不消费：`DeadLetterMonitorTask` 读深度写错误日志，消息保留供管理台/Shovel 重放；`default-requeue-rejected: false` 保证异常不重回原队列
 - `verify-mq-flow.ps1` 的浏览量断言必须按 `type='VIEW'` 统计，否则异步借阅通知会干扰 `message_log` 总数
 - 定时任务间隔都可用环境变量覆盖（`BOOK_VIEW_SYNC_*`、`BOOK_HOT_SYNC_*`、`BORROW_OVERDUE_SCAN_CRON`、`BOOK_DEAD_MONITOR_*`），验证脚本临时调短后必须恢复默认并重建 app
+- 演示封面不要放上传目录：容器重建后卷外的 `/app/upload/book` 内容会丢，`/img/covers/*` 走 classpath 静态资源才稳定
+- `data-demo.sql` 末尾会把 2001~2028 的 `create_time` 平移到执行时刻附近，否则旧回归数据会盖住首页“最新上架”
 
 ## 已知文档缺陷
 - `docs/03` §5.4 的 BCrypt 哈希不匹配 `123456`，已替换（见 docs/04 附录 D）

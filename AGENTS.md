@@ -22,13 +22,14 @@
 | 构建 | `mvn -q -DskipTests package`，产物 `target/book-share-1.0.0.jar`。 |
 | 单模块 / 单包构建 | 未配置（单模块工程）。 |
 | 生成 / 迁移 | 未配置 ORM 生成；库表变更手写 SQL，并同步 `sql/schema.sql`、实体与 Mapper。 |
-| 入口与核心目录 | `src/main/java/com/example/bookshare/` 按 `common`、`config`、`mapper`、`model.{entity,dto,vo}`、`security`、`service`（+`impl`）、`util`、`controller`（含 `controller.admin`）、`filter`、`handler`、`mq`、`task` 分层；`src/main/resources/` 含 `templates/`、`static/`、`mapper/`、`application*.yml`；`docs/` 放需求、技术方案、开发台账与规范；`sql/` 放建表与初始化数据；`scripts/` 放验证脚本；`docker/` 放镜像与编排。 |
+| 入口与核心目录 | `src/main/java/com/example/bookshare/` 按 `common`、`config`、`mapper`、`model.{entity,dto,vo}`、`security`、`service`（+`impl`）、`util`、`controller`（含 `controller.admin`）、`filter`、`handler`、`mq`、`task` 分层；`src/main/resources/` 含 `templates/`、`static/`（含 `img/covers` 演示封面）、`mapper/`、`application*.yml`；`docs/` 放需求、技术方案、开发台账与规范；`sql/` 放建表、初始化数据与可选的 `data-demo.sql`；`scripts/` 放验证脚本；`docker/` 放镜像与编排；`.agents/skills/apple-design` 是项目级 UI 设计技能。 |
 | 代码风格 | 4 空格缩进，K&R 大括号，`if/for/while` 必带大括号，行宽 120；类名 UpperCamel，方法 lowerCamel，常量 UPPER_SNAKE；时间统一 `java.time`，禁止 `java.util.Date`；Checkstyle 在 Maven `validate` 阶段强制执行。 |
 | 禁止事项 | 不提交密钥、token、`application-local.yml`、`application-prod.yml`、`target/`、`scripts/_backup/`；不跳过 Checkstyle（禁用 `-Dcheckstyle.skip`）；不手改 `target/`；不恢复已删除的 `web` 聚合包（见 `docs/04` 附录 H）；不给 `book.dead.queue` 加自动消费或自动清空逻辑（T-906 要求保留原始报文）。 |
 | 运行依赖 | MySQL `book_share`（127.0.0.1:3306，root/123456）、Redis（127.0.0.1:6379，无密码）、RabbitMQ（127.0.0.1:5672，guest/guest，管理台 15672）。全部由 compose 提供。 |
 | 测试入口 | `src/test/java/`，与主代码同包结构；阶段 11 起新增测试按此约定放置。 |
 | 测试框架 | Spring Boot Test + JUnit 5（`spring-boot-starter-test`）+ Spring Security Test。 |
 | 文档 | 需求与业务分析见 `docs/01`、`docs/02`；建表与关键代码见 `docs/03`；开发台账（任务、决策、验证证据）见 `docs/04`；架构与编码规范见 `docs/05`。 |
+| 前端设计规范 | 改 `templates/` 或 `static/css/app.css` 前先读 `.agents/skills/apple-design/SKILL.md`，按需加载 `references/hig/` 下的页面；视觉决策引用 `文件名.md › 小节`，文字对比度按 4.5:1 校验。 |
 
 固定验证顺序：
 
@@ -48,6 +49,8 @@
 - MQ 拓扑统一在 `config.RabbitConfig` 声明；生产者在 `service.impl` 内调用，消费者放 `mq` 包；消息体只放业务主键与必要快照，消费端按主键重新查库。
 - 站内信写入必须带 `messageId`，重复投递由 `uk_message_id` 与 Redis 幂等键双重兜底；浏览量消息只计数，不写 `message_log`（Q-09）。
 - 数据库口令只允许出现在 `application-dev.yml` 与 compose 环境变量（本地教学环境）；生产凭据走环境变量或 `application-prod.yml`（不入库）。
+- 后台页面统一用 `body.admin-layout` + `layout/base :: adminNav` 的左侧导航；导航项来自 `session.menus`，不要在前端硬编码后台菜单。
+- 演示封面放在 `static/img/covers/`，库中存 `/img/covers/cXX.jpg`；不要写进上传目录，否则容器重建后图片丢失。
 - 踩坑后把结论补进 `docs/04` 的附录或 `.workbuddy/memory/MEMORY.md`，同时修正过时的规则，不要只加不减。
 
 ### 0.2 当前状态（2026-12-11）
@@ -58,6 +61,7 @@
 - MQ 关键口径：异常消息进 `book.dead.queue` 后保留、不自动 ACK、不自动清空；`DeadLetterMonitorTask` 只读队列深度并写错误日志，重放走管理台或 Shovel。
 - 缓存关键口径：浏览量只计数不写 `message_log`；`ViewCountSyncTask` 定时回写并删除 Redis 增量键；`HotRankSyncTask` 定期按 `view_count + 3 × favorite_count` 校正 ZSet。
 - 回归脚本：`scripts/verify-regression.ps1`、`verify-borrow-flow.ps1`、`verify-admin-flow.ps1`、`verify-favorite-flow.ps1`、`verify-review-flow.ps1`、`verify-cache.ps1`、`verify-dashboard.ps1`、`verify-mq-flow.ps1`、`verify-auth-lock.ps1`、`verify-overdue-scan.ps1`、`verify-dead-letter.ps1`；新增模块按同样格式补脚本。
+- 前端已按 Apple HIG 重构：语义色（`label` / `secondaryLabel` / `separator`）、系统字体栈、分组背景、左侧侧边栏与自动暗色模式；只改视觉，不改路由、表单字段与接口。
 - 自动化测试从阶段 11 开始补；在此之前，代码改动至少通过编译、Checkstyle 与对应验证脚本。
 
 ## 1. 开工前：先想清楚

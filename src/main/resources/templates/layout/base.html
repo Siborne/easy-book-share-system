@@ -55,13 +55,17 @@
 </div>
 
 <div th:fragment="adminNav" class="admin-nav">
-    <div class="container admin-nav-inner">
+    <div class="admin-nav-inner">
+        <p class="admin-nav-title">管理后台</p>
         <th:block th:each="m : ${session.menus}">
-            <th:block th:if="${!#lists.isEmpty(m.children)}">
-                <a th:each="c : ${m.children}" th:href="@{${c.path}}" th:text="${c.menuName}">子菜单</a>
-            </th:block>
+            <div class="admin-nav-group" th:if="${!#lists.isEmpty(m.children)}">
+                <span class="admin-nav-group-title" th:text="${m.menuName}">目录</span>
+                <a th:each="c : ${m.children}" th:href="@{${c.path}}" th:text="${c.menuName}"
+                   th:classappend="${#strings.equals(#httpServletRequest.requestURI, c.path)} ? 'active'">子菜单</a>
+            </div>
             <a th:if="${#lists.isEmpty(m.children) and m.path != null}"
-               th:href="@{${m.path}}" th:text="${m.menuName}">菜单</a>
+               th:href="@{${m.path}}" th:text="${m.menuName}"
+               th:classappend="${#strings.startsWith(#httpServletRequest.requestURI, m.path)} ? 'active'">菜单</a>
         </th:block>
     </div>
 </div>
