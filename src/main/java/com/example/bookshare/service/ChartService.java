@@ -23,4 +23,7 @@ public interface ChartService {
 
     /** 借阅状态分布。 */
     List<ChartItemVO> borrowStatus();
+
+    /** 首页概览数字：图书、待审核、可借、借出中、逾期、用户、公告。 */
+    java.util.Map<String, Long> overview();
 }

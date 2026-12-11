@@ -46,4 +46,9 @@ public class ChartController {
     public Result<List<ChartItemVO>> borrowStatus() {
         return Result.success(chartService.borrowStatus());
     }
+
+    @GetMapping("/overview")
+    public Result<java.util.Map<String, Long>> overview() {
+        return Result.success(chartService.overview());
+    }
 }

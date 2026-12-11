@@ -19,4 +19,7 @@ public interface ChartMapper {
     List<ChartItemVO> selectBookStatus();
 
     List<ChartItemVO> selectBorrowStatus();
+
+    /** 首页概览数字：图书总数、待审核、借出中、逾期、用户数、公告数。 */
+    java.util.Map<String, Long> selectOverview();
 }

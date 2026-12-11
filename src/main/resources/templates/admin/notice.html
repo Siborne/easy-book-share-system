@@ -6,43 +6,15 @@
 <div th:replace="~{layout/base :: adminNav}"></div>
 
 <main class="container section">
-    <div class="page-head">
-        <h1>公告管理</h1>
-        <p class="muted">共 <span th:text="${page.total}">0</span> 条。置顶公告排在前面，下线的公告不在前台展示。</p>
+    <div class="page-head row-between">
+        <div>
+            <h1>公告管理</h1>
+            <p class="muted">共 <span th:text="${page.total}">0</span> 条。置顶公告排在前面，下线的公告不在前台展示。</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-dialog-open>发布公告</button>
     </div>
 
     <div th:replace="~{layout/base :: flash}"></div>
-
-    <form class="form-card compact" th:action="@{/admin/notice/save}" method="post">
-        <div class="form-row">
-            <label class="field">
-                <span>公告标题</span>
-                <input type="text" name="title" maxlength="100" required placeholder="如：系统维护通知">
-            </label>
-            <label class="field">
-                <span>置顶</span>
-                <select name="topFlag">
-                    <option value="0">普通</option>
-                    <option value="1">置顶</option>
-                </select>
-            </label>
-            <label class="field">
-                <span>状态</span>
-                <select name="status">
-                    <option value="1">发布</option>
-                    <option value="0">下线</option>
-                </select>
-            </label>
-        </div>
-        <label class="field">
-            <span>正文</span>
-            <textarea name="content" rows="6" maxlength="5000"
-                      placeholder="公告正文，最多 5000 字"></textarea>
-        </label>
-        <div class="form-actions">
-            <button class="btn btn-primary" type="submit">发布公告</button>
-        </div>
-    </form>
 
     <form class="filter-bar" th:action="@{/admin/notice}" method="get">
         <input type="text" name="keyword" th:value="${q.keyword}" placeholder="按标题搜索" maxlength="100">
@@ -82,24 +54,9 @@
                 </td>
                 <td class="small" th:text="${#temporals.format(n.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
                 <td class="right">
-                    <details class="inline-edit">
-                        <summary class="btn btn-ghost btn-sm">编辑</summary>
-                        <form class="edit-pop" th:action="@{/admin/notice/save}" method="post">
-                            <input type="hidden" name="id" th:value="${n.id}">
-                            <input type="text" name="title" th:value="${n.title}" maxlength="100" required>
-                            <textarea name="content" rows="5" maxlength="5000"
-                                      th:text="${n.content}"></textarea>
-                            <select name="topFlag">
-                                <option value="0" th:selected="${n.topFlag != 1}">普通</option>
-                                <option value="1" th:selected="${n.topFlag == 1}">置顶</option>
-                            </select>
-                            <select name="status">
-                                <option value="1" th:selected="${n.status == 1}">发布</option>
-                                <option value="0" th:selected="${n.status == 0}">下线</option>
-                            </select>
-                            <button class="btn btn-primary btn-sm" type="submit">保存</button>
-                        </form>
-                    </details>
+                    <button class="btn btn-ghost btn-sm" type="button" data-dialog-open
+                            th:attr="data-id=${n.id},data-title=${n.title},data-content=${n.content},
+                                     data-top-flag=${n.topFlag},data-status=${n.status}">编辑</button>
                     <form class="inline-form" th:action="@{/admin/notice/status/{id}(id=${n.id})}" method="post">
                         <input type="hidden" name="status" th:value="${n.status == 1 ? 0 : 1}">
                         <button class="btn btn-ghost btn-sm" type="submit"
@@ -115,11 +72,55 @@
         </table>
     </div>
 
-    <div class="empty" th:if="${page.records.isEmpty()}">还没有公告，先在上方发布一条。</div>
+    <div class="empty" th:if="${page.records.isEmpty()}">还没有公告，点击右上角“发布公告”新建一条。</div>
 
     <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+
+    <dialog class="admin-dialog" data-admin-dialog
+            data-create-title="发布公告" data-edit-title="编辑公告"
+            data-create-submit="发布" data-edit-submit="保存">
+        <form th:action="@{/admin/notice/save}" method="post">
+            <input type="hidden" name="id">
+            <div class="dialog-head">
+                <h2 data-dialog-heading>发布公告</h2>
+                <button class="dialog-close" type="button" data-dialog-cancel aria-label="关闭">×</button>
+            </div>
+            <div class="dialog-body">
+                <label class="field">
+                    <span>公告标题</span>
+                    <input type="text" name="title" maxlength="100" required placeholder="如：系统维护通知">
+                </label>
+                <div class="form-row">
+                    <label class="field">
+                        <span>置顶</span>
+                        <select name="topFlag">
+                            <option value="0">普通</option>
+                            <option value="1">置顶</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>状态</span>
+                        <select name="status">
+                            <option value="1">发布</option>
+                            <option value="0">下线</option>
+                        </select>
+                    </label>
+                </div>
+                <label class="field">
+                    <span>正文</span>
+                    <textarea name="content" rows="7" maxlength="5000"
+                              placeholder="公告正文，最多 5000 字"></textarea>
+                </label>
+            </div>
+            <div class="dialog-foot">
+                <button class="btn btn-ghost" type="button" data-dialog-cancel>取消</button>
+                <button class="btn btn-primary" type="submit" data-dialog-submit>发布</button>
+            </div>
+        </form>
+    </dialog>
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
+<script th:src="@{/js/admin-dialog.js}"></script>
 </body>
 </html>

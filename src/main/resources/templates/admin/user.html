@@ -6,56 +6,15 @@
 <div th:replace="~{layout/base :: adminNav}"></div>
 
 <main class="container section">
-    <div class="page-head">
-        <h1>用户管理</h1>
-        <p class="muted">共 <span th:text="${page.total}">0</span> 位。禁用后该用户无法登录；管理员账号不可删除。</p>
+    <div class="page-head row-between">
+        <div>
+            <h1>用户管理</h1>
+            <p class="muted">共 <span th:text="${page.total}">0</span> 位。禁用后该用户无法登录；管理员账号不可删除。</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-dialog-open>新增用户</button>
     </div>
 
     <div th:replace="~{layout/base :: flash}"></div>
-
-    <details class="inline-edit">
-        <summary class="btn btn-primary btn-sm">新增用户</summary>
-        <form id="userForm" class="form-card compact" th:action="@{/admin/user/save}" method="post">
-            <input type="hidden" name="id">
-            <div class="form-row three">
-                <label class="field">
-                    <span>用户名</span>
-                    <input type="text" name="username" maxlength="50" required placeholder="登录名">
-                </label>
-                <label class="field">
-                    <span>密码</span>
-                    <input type="password" name="password" maxlength="50" placeholder="编辑时留空表示不修改">
-                </label>
-                <label class="field">
-                    <span>昵称</span>
-                    <input type="text" name="nickname" maxlength="50">
-                </label>
-                <label class="field">
-                    <span>邮箱</span>
-                    <input type="text" name="email" maxlength="100">
-                </label>
-                <label class="field">
-                    <span>状态</span>
-                    <select name="status">
-                        <option value="1">启用</option>
-                        <option value="0">禁用</option>
-                    </select>
-                </label>
-            </div>
-            <div class="field">
-                <span>角色</span>
-                <div>
-                    <label class="checkbox" th:each="r : ${roles}">
-                        <input type="checkbox" name="roleIds" th:value="${r.id}">
-                        <span th:text="${r.roleName + '（' + r.roleCode + '）'}">角色</span>
-                    </label>
-                </div>
-            </div>
-            <div class="form-actions">
-                <button class="btn btn-primary" type="submit">保存用户</button>
-            </div>
-        </form>
-    </details>
 
     <form class="filter-bar" th:action="@{/admin/user}" method="get">
         <input type="text" name="keyword" th:value="${q.keyword}" maxlength="100"
@@ -94,13 +53,13 @@
                 <td class="small" th:text="${#temporals.format(u.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
                 <td class="right">
                     <button class="btn btn-ghost btn-sm" type="button"
+                            data-dialog-open
                             th:attr="data-id=${u.id},
                                      data-username=${u.username},
                                      data-nickname=${u.nickname},
                                      data-email=${u.email},
                                      data-status=${u.status},
-                                     data-roles=${#strings.listJoin(u.roleIds, ',')}"
-                            onclick="editUser(this)">编辑</button>
+                                     data-role-ids=${#strings.listJoin(u.roleIds, ',')}">编辑</button>
                     <form class="inline-form" th:action="@{/admin/user/status/{id}(id=${u.id})}" method="post">
                         <input type="hidden" name="status" th:value="${u.status == 1 ? 0 : 1}">
                         <button class="btn btn-ghost btn-sm" type="submit"
@@ -119,26 +78,65 @@
     <div class="empty" th:if="${page.records.isEmpty()}">没有符合条件的用户。</div>
 
     <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
+
+    <dialog class="admin-dialog" data-admin-dialog
+            data-create-title="新增用户" data-edit-title="编辑用户"
+            data-create-submit="创建" data-edit-submit="保存">
+        <form th:action="@{/admin/user/save}" method="post">
+            <input type="hidden" name="id">
+            <div class="dialog-head">
+                <h2 data-dialog-heading>新增用户</h2>
+                <button class="dialog-close" type="button" data-dialog-cancel aria-label="关闭">×</button>
+            </div>
+            <div class="dialog-body">
+                <div class="form-row">
+                    <label class="field">
+                        <span>用户名</span>
+                        <input type="text" name="username" maxlength="50" required placeholder="登录名">
+                    </label>
+                    <label class="field">
+                        <span>密码</span>
+                        <input type="password" name="password" maxlength="50"
+                               placeholder="编辑时留空表示不修改">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="field">
+                        <span>昵称</span>
+                        <input type="text" name="nickname" maxlength="50">
+                    </label>
+                    <label class="field">
+                        <span>邮箱</span>
+                        <input type="text" name="email" maxlength="100">
+                    </label>
+                </div>
+                <label class="field">
+                    <span>状态</span>
+                    <select name="status">
+                        <option value="1">启用</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </label>
+                <div class="field">
+                    <span>角色</span>
+                    <div class="checkbox-group">
+                        <label class="checkbox" th:each="r : ${roles}">
+                            <input type="checkbox" name="roleIds" th:value="${r.id}"
+                                   data-toggle="role-ids">
+                            <span th:text="${r.roleName + '（' + r.roleCode + '）'}">角色</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-foot">
+                <button class="btn btn-ghost" type="button" data-dialog-cancel>取消</button>
+                <button class="btn btn-primary" type="submit" data-dialog-submit>创建</button>
+            </div>
+        </form>
+    </dialog>
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
-<script th:inline="javascript">
-    function editUser(btn) {
-        var form = document.getElementById('userForm');
-        var data = btn.dataset;
-        form.elements['id'].value = data.id || '';
-        form.elements['username'].value = data.username || '';
-        form.elements['password'].value = '';
-        form.elements['nickname'].value = data.nickname || '';
-        form.elements['email'].value = data.email || '';
-        form.elements['status'].value = data.status || '1';
-        var selected = (data.roles || '').split(',').filter(Boolean);
-        form.querySelectorAll('input[name="roleIds"]').forEach(function (cb) {
-            cb.checked = selected.indexOf(cb.value) >= 0;
-        });
-        form.closest('details').open = true;
-        form.elements['username'].focus();
-    }
-</script>
+<script th:src="@{/js/admin-dialog.js}"></script>
 </body>
 </html>

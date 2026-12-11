@@ -40,6 +40,12 @@ public class ChartServiceImpl implements ChartService {
         return safe(chartMapper.selectBorrowStatus());
     }
 
+    @Override
+    public java.util.Map<String, Long> overview() {
+        java.util.Map<String, Long> result = chartMapper.selectOverview();
+        return result == null ? java.util.Collections.emptyMap() : result;
+    }
+
     private List<ChartItemVO> safe(List<ChartItemVO> list) {
         return list == null ? Collections.emptyList() : list;
     }

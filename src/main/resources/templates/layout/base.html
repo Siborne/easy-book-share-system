@@ -28,7 +28,7 @@
                 <span class="nav-badge" th:if="${navUnread != null and navUnread > 0}"
                       th:text="${navUnread > 99 ? '99+' : navUnread}">0</span>
             </a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/books}">管理后台</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">管理后台</a>
         </nav>
         <div class="nav-user">
             <span sec:authorize="isAuthenticated()" class="welcome"

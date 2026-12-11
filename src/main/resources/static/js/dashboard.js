@@ -87,6 +87,29 @@
 
     document.querySelectorAll('.chart-box').forEach(load);
 
+    function loadOverview() {
+        fetch('/admin/chart/overview', {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then(function (resp) {
+                return resp.ok ? resp.json() : null;
+            })
+            .then(function (body) {
+                if (!body || body.code !== 200 || !body.data) {
+                    return;
+                }
+                Object.keys(body.data).forEach(function (key) {
+                    var node = document.querySelector('[data-stat="' + key + '"]');
+                    if (node) {
+                        node.textContent = body.data[key];
+                    }
+                });
+            })
+            .catch(function () {
+                // 数字加载失败时保留占位符，不影响图表
+            });
+    }
+
+    loadOverview();
+
     var timer = null;
     window.addEventListener('resize', function () {
         clearTimeout(timer);

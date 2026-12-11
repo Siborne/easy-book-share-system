@@ -79,6 +79,9 @@ com.example.bookshare
 - 列表缩略图不能把 `class="thumb"` 和 `th:replace` 写在同一个 `div`：`th:replace` 会替换宿主元素，必须外层 `thumb` + 内层 `th:replace`
 - 未读数以库为准，Redis 只写穿；`markRead`/`markAllRead` 直接删 `msg:unread:*` 键，SQL 清理数据后红点会自愈
 - 跑完 `verify-*.ps1` 用 `sql/cleanup-test-data.sql` 清测试账号与图书；测试脚本发布图书已统一带 `/img/covers/c01.jpg`
+- 后台增删改统一 `<dialog class="admin-dialog">` + `static/js/admin-dialog.js`：右上角新增按钮，行内编辑按钮带 `data-dialog-open` 和 `data-*`，新增/编辑复用同一表单
+- 角色弹窗编辑同时保存资料与菜单：`data-edit-action` 指向 `/admin/role/menus/{id}`，新增仍走 `/admin/role/save`
+- 看板是后台首页（`/admin/dashboard`），2×2 图表 + `chart/overview` 概览数字；侧栏顺序按使用频率：看板、图书、借阅、书评、分类、公告、系统
 
 ## 已知文档缺陷
 - `docs/03` §5.4 的 BCrypt 哈希不匹配 `123456`，已替换（见 docs/04 附录 D）

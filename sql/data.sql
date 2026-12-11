@@ -35,16 +35,16 @@ INSERT IGNORE INTO sys_user_role (user_id, role_id) VALUES
 -- type：0目录 1菜单 2按钮。构建导航菜单时必须过滤 type IN (0,1)，否则按钮会出现在侧边栏。
 INSERT IGNORE INTO sys_menu (id, parent_id, menu_name, path, perms, type, icon, sort) VALUES
  -- 后台导航
- (1,  0,  '系统管理', '/admin',          NULL,               0, 'setting', 90),
+ (6,  0,  '数据看板', '/admin/dashboard','chart:view',       1, 'chart',   1),
+ (2,  0,  '图书管理', '/admin/books',    'book:audit',       1, 'book',    10),
+ (5,  0,  '借阅监管', '/admin/borrow',   'borrow:manage',    1, 'swap',    20),
+ (7,  0,  '书评留言', '/admin/review',   'review:delete',    1, 'comment', 30),
+ (3,  0,  '分类管理', '/admin/category', 'category:manage',  1, 'tag',     40),
+ (4,  0,  '公告管理', '/admin/notice',   'notice:manage',    1, 'notice',  50),
+ (1,  0,  '系统管理', '/admin',          NULL,               0, 'setting', 60),
  (11, 1,  '用户管理', '/admin/user',     'sys:user',         1, 'user',    1),
  (12, 1,  '角色管理', '/admin/role',     'sys:role',         1, 'team',    2),
  (13, 1,  '菜单管理', '/admin/menu',     'sys:menu',         1, 'menu',    3),
- (2,  0,  '图书管理', '/admin/books',    'book:audit',       1, 'book',    10),
- (3,  0,  '分类管理', '/admin/category', 'category:manage',  1, 'tag',     20),
- (4,  0,  '公告管理', '/admin/notice',   'notice:manage',    1, 'notice',  30),
- (5,  0,  '借阅监管', '/admin/borrow',   'borrow:manage',    1, 'swap',    40),
- (6,  0,  '数据看板', '/admin/dashboard','chart:view',       1, 'chart',   50),
- (7,  0,  '书评留言', '/admin/review',   'review:delete',    1, 'comment', 60),
  -- 前台按钮级权限（parent_id=0，靠 type=2 过滤，不参与导航渲染）
  (101, 0, '发布图书',  NULL, 'book:add',      2, NULL, 101),
  (102, 0, '编辑图书',  NULL, 'book:edit',     2, NULL, 102),

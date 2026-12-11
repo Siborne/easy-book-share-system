@@ -52,6 +52,7 @@
 - 后台页面统一用 `body.admin-layout` + `layout/base :: adminNav` 的 app shell：顶栏与侧栏固定，只有内容区滚动；导航项来自 `session.menus`，不要在前端硬编码后台菜单。
 - 列表缩略图必须写成 `<div class="thumb"><div th:replace="~{fragments/cover :: cover(...)}"></div></div>`；`th:replace` 会替换宿主元素，把 `thumb` 直接写在同一个 `div` 上会让封面按原尺寸铺开。
 - 未读数以库为准（`MessageServiceImpl.unreadCount`），Redis 只做写穿缓存；不要改回"只读缓存 + 增量"的写法，否则 SQL 清理数据后红点不会消失。
+- 后台增删改统一用 `dialog.admin-dialog` + `static/js/admin-dialog.js`：列表页右上角放一个新增按钮，编辑按钮带 `data-dialog-open` 与 `data-*` 回填字段；新增与编辑复用同一个表单，需要不同提交地址时用 `data-create-action` / `data-edit-action`（`{id}` 占位）。不要再写 `details.inline-edit` 内联浮层或页面顶部常驻表单。
 - 演示封面放在 `static/img/covers/`，库中存 `/img/covers/cXX.jpg`；不要写进上传目录，否则容器重建后图片丢失。
 - 测试脚本发布图书必须带 `coverPath=/img/covers/c01.jpg`；跑完脚本用 `sql/cleanup-test-data.sql` 清理测试账号与图书，并删除 `msg:unread:*` 键。
 - 踩坑后把结论补进 `docs/04` 的附录或 `.workbuddy/memory/MEMORY.md`，同时修正过时的规则，不要只加不减。

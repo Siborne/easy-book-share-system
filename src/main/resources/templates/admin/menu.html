@@ -6,70 +6,15 @@
 <div th:replace="~{layout/base :: adminNav}"></div>
 
 <main class="container section">
-    <div class="page-head">
-        <h1>菜单管理</h1>
-        <p class="muted">目录 / 菜单 / 按钮三级维护。按钮型菜单不参与导航渲染，只提供权限标识。</p>
+    <div class="page-head row-between">
+        <div>
+            <h1>菜单管理</h1>
+            <p class="muted">目录 / 菜单 / 按钮三级维护。按钮型菜单不参与导航渲染，只提供权限标识。</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-dialog-open>新增菜单</button>
     </div>
 
     <div th:replace="~{layout/base :: flash}"></div>
-
-    <details class="inline-edit">
-        <summary class="btn btn-primary btn-sm">新增菜单</summary>
-        <form id="menuForm" class="form-card compact" th:action="@{/admin/menu/save}" method="post">
-            <input type="hidden" name="id">
-            <div class="form-row three">
-                <label class="field">
-                    <span>父节点</span>
-                    <select name="parentId">
-                        <option value="0">顶级</option>
-                        <th:block th:each="top : ${menus}">
-                            <option th:value="${top.id}" th:text="${top.menuName}">目录</option>
-                            <option th:each="child : ${top.children}" th:value="${child.id}"
-                                    th:text="${'　└ ' + child.menuName}">子菜单</option>
-                        </th:block>
-                    </select>
-                </label>
-                <label class="field">
-                    <span>菜单名称</span>
-                    <input type="text" name="menuName" maxlength="50" required>
-                </label>
-                <label class="field">
-                    <span>类型</span>
-                    <select name="type">
-                        <option value="0">目录</option>
-                        <option value="1">菜单</option>
-                        <option value="2">按钮</option>
-                    </select>
-                </label>
-                <label class="field">
-                    <span>路径</span>
-                    <input type="text" name="path" maxlength="200" placeholder="如 /admin/user">
-                </label>
-                <label class="field">
-                    <span>权限标识</span>
-                    <input type="text" name="perms" maxlength="100" placeholder="如 sys:user">
-                </label>
-                <label class="field">
-                    <span>图标</span>
-                    <input type="text" name="icon" maxlength="50">
-                </label>
-                <label class="field">
-                    <span>排序</span>
-                    <input type="number" name="sort" value="0" min="0">
-                </label>
-                <label class="field">
-                    <span>状态</span>
-                    <select name="status">
-                        <option value="1">启用</option>
-                        <option value="0">停用</option>
-                    </select>
-                </label>
-            </div>
-            <div class="form-actions">
-                <button class="btn btn-primary" type="submit">保存菜单</button>
-            </div>
-        </form>
-    </details>
 
     <div class="table-wrap" th:if="${!menus.isEmpty()}">
         <table class="data-table">
@@ -98,6 +43,7 @@
                     </td>
                     <td class="right">
                         <button class="btn btn-ghost btn-sm" type="button"
+                                data-dialog-open
                                 th:attr="data-id=${top.id},
                                          data-parent=${top.parentId},
                                          data-name=${top.menuName},
@@ -106,8 +52,7 @@
                                          data-type=${top.type},
                                          data-icon=${top.icon},
                                          data-sort=${top.sort},
-                                         data-status=${top.status}"
-                                onclick="editMenu(this)">编辑</button>
+                                         data-status=${top.status}">编辑</button>
                         <form class="inline-form" th:action="@{/admin/menu/delete/{id}(id=${top.id})}"
                               method="post" onsubmit="return confirm('确认删除该菜单？')">
                             <button class="btn btn-danger btn-sm" type="submit">删除</button>
@@ -130,6 +75,7 @@
                         </td>
                         <td class="right">
                             <button class="btn btn-ghost btn-sm" type="button"
+                                    data-dialog-open
                                     th:attr="data-id=${child.id},
                                              data-parent=${child.parentId},
                                              data-name=${child.menuName},
@@ -138,8 +84,7 @@
                                              data-type=${child.type},
                                              data-icon=${child.icon},
                                              data-sort=${child.sort},
-                                             data-status=${child.status}"
-                                    onclick="editMenu(this)">编辑</button>
+                                             data-status=${child.status}">编辑</button>
                             <form class="inline-form" th:action="@{/admin/menu/delete/{id}(id=${child.id})}"
                                   method="post" onsubmit="return confirm('确认删除该菜单？')">
                                 <button class="btn btn-danger btn-sm" type="submit">删除</button>
@@ -161,6 +106,7 @@
                         </td>
                         <td class="right">
                             <button class="btn btn-ghost btn-sm" type="button"
+                                    data-dialog-open
                                     th:attr="data-id=${leaf.id},
                                              data-parent=${leaf.parentId},
                                              data-name=${leaf.menuName},
@@ -169,8 +115,7 @@
                                              data-type=${leaf.type},
                                              data-icon=${leaf.icon},
                                              data-sort=${leaf.sort},
-                                             data-status=${leaf.status}"
-                                    onclick="editMenu(this)">编辑</button>
+                                             data-status=${leaf.status}">编辑</button>
                             <form class="inline-form" th:action="@{/admin/menu/delete/{id}(id=${leaf.id})}"
                                   method="post" onsubmit="return confirm('确认删除该菜单？')">
                                 <button class="btn btn-danger btn-sm" type="submit">删除</button>
@@ -184,25 +129,81 @@
     </div>
 
     <div class="empty" th:if="${menus.isEmpty()}">还没有菜单。</div>
+
+    <dialog class="admin-dialog" data-admin-dialog
+            data-create-title="新增菜单" data-edit-title="编辑菜单"
+            data-create-submit="创建" data-edit-submit="保存">
+        <form th:action="@{/admin/menu/save}" method="post">
+            <input type="hidden" name="id">
+            <div class="dialog-head">
+                <h2 data-dialog-heading>新增菜单</h2>
+                <button class="dialog-close" type="button" data-dialog-cancel aria-label="关闭">×</button>
+            </div>
+            <div class="dialog-body">
+                <div class="form-row">
+                    <label class="field">
+                        <span>父节点</span>
+                        <select name="parentId">
+                            <option value="0">顶级</option>
+                            <th:block th:each="top : ${menus}">
+                                <option th:value="${top.id}" th:text="${top.menuName}">目录</option>
+                                <option th:each="child : ${top.children}" th:value="${child.id}"
+                                        th:text="${'　└ ' + child.menuName}">子菜单</option>
+                            </th:block>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>菜单名称</span>
+                        <input type="text" name="menuName" maxlength="50" required>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="field">
+                        <span>类型</span>
+                        <select name="type">
+                            <option value="0">目录</option>
+                            <option value="1">菜单</option>
+                            <option value="2">按钮</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>路径</span>
+                        <input type="text" name="path" maxlength="200" placeholder="如 /admin/user">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="field">
+                        <span>权限标识</span>
+                        <input type="text" name="perms" maxlength="100" placeholder="如 sys:user">
+                    </label>
+                    <label class="field">
+                        <span>图标</span>
+                        <input type="text" name="icon" maxlength="50">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="field">
+                        <span>排序</span>
+                        <input type="number" name="sort" value="0" min="0">
+                    </label>
+                    <label class="field">
+                        <span>状态</span>
+                        <select name="status">
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+            <div class="dialog-foot">
+                <button class="btn btn-ghost" type="button" data-dialog-cancel>取消</button>
+                <button class="btn btn-primary" type="submit" data-dialog-submit>创建</button>
+            </div>
+        </form>
+    </dialog>
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>
-<script th:inline="javascript">
-    function editMenu(btn) {
-        var form = document.getElementById('menuForm');
-        var data = btn.dataset;
-        form.elements['id'].value = data.id || '';
-        form.elements['parentId'].value = data.parent || '0';
-        form.elements['menuName'].value = data.name || '';
-        form.elements['path'].value = data.path || '';
-        form.elements['perms'].value = data.perms || '';
-        form.elements['type'].value = data.type || '1';
-        form.elements['icon'].value = data.icon || '';
-        form.elements['sort'].value = data.sort || '0';
-        form.elements['status'].value = data.status || '1';
-        form.closest('details').open = true;
-        form.elements['menuName'].focus();
-    }
-</script>
+<script th:src="@{/js/admin-dialog.js}"></script>
 </body>
 </html>

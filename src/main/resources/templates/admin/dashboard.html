@@ -11,6 +11,33 @@
         <p class="muted">数据实时取自数据库，图表加载失败不影响其他图表</p>
     </div>
 
+    <div class="stat-grid" id="overview">
+        <div class="stat-card">
+            <span class="stat-label">图书总数</span>
+            <strong data-stat="bookTotal">-</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">待审核</span>
+            <strong data-stat="bookPending">-</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">可借图书</span>
+            <strong data-stat="bookAvailable">-</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">借出中</span>
+            <strong data-stat="borrowActive">-</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">逾期未还</span>
+            <strong data-stat="borrowOverdue" class="is-warn">-</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">注册用户</span>
+            <strong data-stat="userTotal">-</strong>
+        </div>
+    </div>
+
     <div class="chart-grid">
         <section class="chart-card">
             <h2>分类图书占比</h2>
@@ -27,10 +54,6 @@
         <section class="chart-card">
             <h2>图书状态分布</h2>
             <div id="chartBookStatus" class="chart-box" data-url="/admin/chart/book-status" data-type="pie"></div>
-        </section>
-        <section class="chart-card">
-            <h2>借阅状态分布</h2>
-            <div id="chartBorrowStatus" class="chart-box" data-url="/admin/chart/borrow-status" data-type="bar"></div>
         </section>
     </div>
 </main>

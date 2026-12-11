@@ -63,4 +63,15 @@
         ORDER BY status
     </select>
 
+    <select id="selectOverview" resultType="java.util.HashMap">
+        SELECT
+            (SELECT COUNT(*) FROM book WHERE deleted = 0)                         AS bookTotal,
+            (SELECT COUNT(*) FROM book WHERE deleted = 0 AND status = 0)          AS bookPending,
+            (SELECT COUNT(*) FROM book WHERE deleted = 0 AND status = 1)          AS bookAvailable,
+            (SELECT COUNT(*) FROM borrow_record WHERE deleted = 0 AND status = 1) AS borrowActive,
+            (SELECT COUNT(*) FROM borrow_record WHERE deleted = 0 AND status = 6) AS borrowOverdue,
+            (SELECT COUNT(*) FROM sys_user WHERE deleted = 0)                     AS userTotal,
+            (SELECT COUNT(*) FROM notice WHERE deleted = 0 AND status = 1)        AS noticeTotal
+    </select>
+
 </mapper>
