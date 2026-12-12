@@ -1,6 +1,7 @@
 package com.example.bookshare.controller;
 
 import com.example.bookshare.common.BizException;
+import com.example.bookshare.common.PageQuery;
 import com.example.bookshare.model.dto.BookQueryDTO;
 import com.example.bookshare.model.dto.BookSaveDTO;
 import com.example.bookshare.model.entity.Book;
@@ -26,9 +27,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-
 @Controller
 @RequestMapping("/book")
 @RequiredArgsConstructor
@@ -60,6 +58,7 @@ public class BookController {
                          @RequestParam(defaultValue = "10") int size,
                          Model model) {
         BookDetailVO vo = bookService.detail(id);
+        int safePage = Math.max(page, 1);
         int safeSize = Math.min(Math.max(size, 1), 50);
         model.addAttribute("book", vo);
         model.addAttribute("isOwner", SecurityUtils.isLogin()
@@ -67,10 +66,12 @@ public class BookController {
                 && vo.getOwnerId().equals(SecurityUtils.userId()));
         model.addAttribute("favorited", favoriteService.isFavorited(id, SecurityUtils.isLogin()
                 ? SecurityUtils.userId() : null));
-        model.addAttribute("reviews", reviewService.pageByBook(id, page, safeSize));
+        model.addAttribute("reviews", reviewService.pageByBook(id, safePage, safeSize));
         model.addAttribute("averageRating", reviewService.averageOf(id));
         model.addAttribute("messages", reviewService.messagesOf(id));
-        model.addAttribute("reviewPageQuery", "/book/detail/" + id + "?size=" + safeSize);
+        model.addAttribute("reviewPageQuery", PageQuery.of("/book/detail/" + id)
+                .add("size", safeSize)
+                .build());
         bookViewService.record(id);
         return "front/book-detail";
     }
@@ -180,28 +181,24 @@ public class BookController {
     }
 
     private String buildQuery(BookQueryDTO q) {
-        StringBuilder sb = new StringBuilder("/book/list?size=").append(q.safeSize());
-        if ("list".equals(q.safeView())) {
-            sb.append("&view=list");
-        }
-        if (q.getKeyword() != null && !q.getKeyword().isEmpty()) {
-            sb.append("&keyword=").append(URLEncoder.encode(q.getKeyword(), StandardCharsets.UTF_8));
-        }
-        if (q.getCategoryId() != null) {
-            sb.append("&categoryId=").append(q.getCategoryId());
-        }
-        if (q.getMode() != null) {
-            sb.append("&mode=").append(q.getMode());
-        }
-        if (q.getSort() != null && !"create".equals(q.getSort())) {
-            sb.append("&sort=").append(q.getSort());
-        }
-        return sb.toString();
+        return PageQuery.of("/book/list")
+                .add("size", q.safeSize())
+                .add("view", "list".equals(q.safeView()) ? "list" : null)
+                .add("keyword", q.getKeyword())
+                .add("categoryId", q.getCategoryId())
+                .add("mode", q.getMode())
+                .add("sort", q.getSort() != null && !"create".equals(q.getSort()) ? q.getSort() : null)
+                .build();
     }
 
     private String buildViewQuery(BookQueryDTO q, String view) {
-        String base = buildQuery(q);
-        String withoutView = base.replace("&view=list", "");
-        return "list".equals(view) ? withoutView + "&view=list" : withoutView;
+        return PageQuery.of("/book/list")
+                .add("size", q.safeSize())
+                .add("view", "list".equals(view) ? "list" : null)
+                .add("keyword", q.getKeyword())
+                .add("categoryId", q.getCategoryId())
+                .add("mode", q.getMode())
+                .add("sort", q.getSort() != null && !"create".equals(q.getSort()) ? q.getSort() : null)
+                .build();
     }
 }

@@ -62,7 +62,8 @@ public class CategoryServiceImpl implements CategoryService {
             wrapper.like(BookCategory::getName, keyword);
         }
         wrapper.orderByAsc(BookCategory::getSort).orderByAsc(BookCategory::getId);
-        return categoryMapper.selectPage(new Page<>(page, Math.min(size, 100)), wrapper);
+        return categoryMapper.selectPage(
+                new Page<>(Math.max(page, 1), size < 1 ? 10 : Math.min(size, 100)), wrapper);
     }
 
     @Transactional(rollbackFor = Exception.class)

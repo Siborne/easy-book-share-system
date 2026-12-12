@@ -1,6 +1,7 @@
 package com.example.bookshare.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.example.bookshare.common.PageQuery;
 import com.example.bookshare.model.dto.BorrowApplyDTO;
 import com.example.bookshare.model.dto.BorrowQueryDTO;
 import com.example.bookshare.model.vo.BorrowListVO;
@@ -52,7 +53,11 @@ public class BorrowController {
             });
         }
         model.addAttribute("page", page);
-        model.addAttribute("pageQuery", buildPageQuery(received, query.getStatus()));
+        model.addAttribute("pageQuery", PageQuery.of("/user/borrows")
+                .add("tab", received ? "received" : "mine")
+                .add("size", query.safeSize())
+                .add("status", query.getStatus())
+                .build());
         return received ? "front/borrow-received" : "front/borrow-mine";
     }
 
@@ -115,12 +120,4 @@ public class BorrowController {
         return "redirect:/user/borrows?tab=received";
     }
 
-    private String buildPageQuery(boolean received, Integer status) {
-        StringBuilder sb = new StringBuilder("/user/borrows?tab=")
-                .append(received ? "received" : "mine");
-        if (status != null) {
-            sb.append("&status=").append(status);
-        }
-        return sb.toString();
-    }
 }

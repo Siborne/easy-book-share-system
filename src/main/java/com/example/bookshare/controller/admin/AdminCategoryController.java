@@ -1,6 +1,7 @@
 package com.example.bookshare.controller.admin;
 
 import com.example.bookshare.common.BizException;
+import com.example.bookshare.common.PageQuery;
 import com.example.bookshare.model.entity.BookCategory;
 import com.example.bookshare.service.CategoryService;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +28,14 @@ public class AdminCategoryController {
                        @RequestParam(defaultValue = "10") int size,
                        @RequestParam(required = false) String keyword,
                        Model model) {
-        model.addAttribute("page", categoryService.page(keyword, page, size));
+        int safePage = Math.max(page, 1);
+        int safeSize = size < 1 ? 10 : Math.min(size, 100);
+        model.addAttribute("page", categoryService.page(keyword, safePage, safeSize));
         model.addAttribute("keyword", keyword);
+        model.addAttribute("pageQuery", PageQuery.of("/admin/category")
+                .add("size", safeSize)
+                .add("keyword", keyword)
+                .build());
         return "admin/category";
     }
 

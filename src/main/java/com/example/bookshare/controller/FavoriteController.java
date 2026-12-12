@@ -2,6 +2,7 @@ package com.example.bookshare.controller;
 
 import com.example.bookshare.security.SecurityUtils;
 import com.example.bookshare.service.FavoriteService;
+import com.example.bookshare.common.PageQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -25,8 +26,12 @@ public class FavoriteController {
     public String page(@RequestParam(defaultValue = "1") int page,
                        @RequestParam(defaultValue = "12") int size,
                        Model model) {
-        model.addAttribute("page", favoriteService.page(SecurityUtils.userId(), page, size));
-        model.addAttribute("pageQuery", "/user/favorites?size=" + Math.min(size, 100));
+        int safePage = Math.max(page, 1);
+        int safeSize = size < 1 ? 12 : Math.min(size, 100);
+        model.addAttribute("page", favoriteService.page(SecurityUtils.userId(), safePage, safeSize));
+        model.addAttribute("pageQuery", PageQuery.of("/user/favorites")
+                .add("size", safeSize)
+                .build());
         return "front/user-favorites";
     }
 

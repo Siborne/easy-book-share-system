@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('个人资料')}"></head>
+<body>
+<header th:replace="~{layout/base :: nav}"></header>
+
+<main class="container narrow section">
+    <div class="page-head">
+        <h1>个人资料</h1>
+        <p class="muted"><span th:text="${user.username}">账号</span> · <span th:text="${roleNames}">角色</span></p>
+    </div>
+
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <form class="form-card" th:action="@{/user/profile}" method="post" th:object="${form}">
+        <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+            <div th:each="e : ${#fields.errors('*')}" th:text="${e}"></div>
+        </div>
+        <div class="form-row">
+            <label class="field">
+                <span>用户名</span>
+                <input type="text" th:value="${user.username}" disabled>
+                <small class="muted">用户名不可修改</small>
+            </label>
+            <label class="field">
+                <span>昵称 <em>*</em></span>
+                <input type="text" th:field="*{nickname}" maxlength="50" required>
+            </label>
+        </div>
+        <div class="form-row">
+            <label class="field">
+                <span>邮箱</span>
+                <input type="email" th:field="*{email}" maxlength="100">
+            </label>
+            <label class="field">
+                <span>手机号</span>
+                <input type="text" th:field="*{phone}" maxlength="11" placeholder="选填">
+            </label>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">保存资料</button>
+            <a class="btn btn-ghost" th:href="@{/user/books}">返回我的图书</a>
+        </div>
+    </form>
+
+    <form class="form-card" th:action="@{/user/password}" method="post" style="margin-top:22px">
+        <h2 style="margin:0 0 4px;font-size:1.125rem">修改密码</h2>
+        <p class="muted small" style="margin:0 0 16px">修改后当前会话仍然有效，下次登录请使用新密码。</p>
+        <div class="form-row">
+            <label class="field">
+                <span>原密码 <em>*</em></span>
+                <input type="password" name="oldPassword" maxlength="50" required autocomplete="current-password">
+            </label>
+            <label class="field">
+                <span>新密码 <em>*</em></span>
+                <input type="password" name="newPassword" maxlength="50" minlength="6" required
+                       autocomplete="new-password">
+            </label>
+        </div>
+        <label class="field">
+            <span>确认新密码 <em>*</em></span>
+            <input type="password" name="confirmPassword" maxlength="50" minlength="6" required
+                   autocomplete="new-password">
+        </label>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">修改密码</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+<div th:replace="~{layout/base :: confirmDialog}"></div>
+</body>
+</html>

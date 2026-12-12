@@ -65,7 +65,8 @@
                     <span class="tag" th:classappend="${' tag-s' + r.status}" th:text="${r.statusName}">状态</span>
                 </td>
                 <td>
-                    <span th:if="${r.applyRemark != null and r.applyRemark != ''}" th:text="${r.applyRemark}">留言</span>
+                    <span class="cell-note" th:if="${r.applyRemark != null and r.applyRemark != ''}"
+                          th:text="${r.applyRemark}">留言</span>
                     <span class="muted" th:if="${r.applyRemark == null or r.applyRemark == ''}">-</span>
                 </td>
                 <td class="small" th:text="${#temporals.format(r.applyTime, 'yyyy-MM-dd HH:mm')}">-</td>

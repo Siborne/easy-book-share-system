@@ -53,7 +53,7 @@
 
     <div class="empty" th:if="${page.records.isEmpty()}">还没有分类，点击右上角“新增分类”创建一个。</div>
 
-    <div th:replace="~{fragments/pager :: pager(${page}, '/admin/category?size=10')}"></div>
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
 
     <dialog class="admin-dialog" data-admin-dialog
             data-create-title="新增分类" data-edit-title="编辑分类"

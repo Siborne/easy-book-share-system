@@ -2,6 +2,7 @@ package com.example.bookshare.controller;
 
 import com.example.bookshare.security.SecurityUtils;
 import com.example.bookshare.service.MessageService;
+import com.example.bookshare.common.PageQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,11 +29,15 @@ public class MessageController {
                        @RequestParam(defaultValue = "false") boolean unread,
                        Model model) {
         Long userId = SecurityUtils.userId();
-        model.addAttribute("page", messageService.page(userId, page, size, unread));
+        int safePage = Math.max(page, 1);
+        int safeSize = size < 1 ? 10 : Math.min(size, 100);
+        model.addAttribute("page", messageService.page(userId, safePage, safeSize, unread));
         model.addAttribute("unread", unread);
         model.addAttribute("unreadCount", messageService.unreadCount(userId));
-        model.addAttribute("pageQuery", "/user/messages?size=" + Math.min(size, 100)
-                + "&unread=" + unread);
+        model.addAttribute("pageQuery", PageQuery.of("/user/messages")
+                .add("size", safeSize)
+                .add("unread", unread)
+                .build());
         return "front/user-messages";
     }
 

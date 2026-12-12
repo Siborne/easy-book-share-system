@@ -1,6 +1,7 @@
 package com.example.bookshare.controller.admin;
 
 import com.example.bookshare.common.BizException;
+import com.example.bookshare.common.PageQuery;
 import com.example.bookshare.model.dto.BookQueryDTO;
 import com.example.bookshare.service.BookService;
 import lombok.RequiredArgsConstructor;
@@ -45,13 +46,10 @@ public class AdminBookController {
     }
 
     private String buildQuery(BookQueryDTO q) {
-        StringBuilder sb = new StringBuilder("/admin/books?size=").append(q.safeSize());
-        if (q.getStatus() != null) {
-            sb.append("&status=").append(q.getStatus());
-        }
-        if (q.getKeyword() != null && !q.getKeyword().isEmpty()) {
-            sb.append("&keyword=").append(q.getKeyword());
-        }
-        return sb.toString();
+        return PageQuery.of("/admin/books")
+                .add("size", q.safeSize())
+                .add("status", q.getStatus())
+                .add("keyword", q.getKeyword())
+                .build();
     }
 }

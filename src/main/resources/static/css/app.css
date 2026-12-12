@@ -205,6 +205,16 @@ p {
 .welcome {
     font-size: 13px;
     color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 8px;
+    margin-right: 2px;
+}
+
+.welcome:hover {
+    color: var(--ink);
+    background: var(--fill);
+    text-decoration: none;
+    opacity: 1;
 }
 
 .inline-form {
@@ -1258,10 +1268,13 @@ body.admin-layout > .site-footer .container {
     background: var(--card);
     border-radius: var(--radius-lg);
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
 }
 
 .data-table {
     width: 100%;
+    min-width: max-content;
     border-collapse: collapse;
     font-size: .9375rem;
 }
@@ -1275,12 +1288,16 @@ body.admin-layout > .site-footer .container {
     background: var(--card-2);
     border-bottom: 1px solid var(--line-soft);
     white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 2;
 }
 
 .data-table td {
     padding: 12px 16px;
     border-bottom: 1px solid var(--line-soft);
     vertical-align: middle;
+    white-space: nowrap;
 }
 
 .data-table tr:last-child td {
@@ -1289,6 +1306,45 @@ body.admin-layout > .site-footer .container {
 
 .data-table .right {
     text-align: right;
+}
+
+/* 表格放不下时横向滚动：首列（图书/标题）与操作列吸附在两侧 */
+.data-table th:first-child,
+.data-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--card);
+    box-shadow: 1px 0 0 var(--line-soft);
+}
+
+.data-table th:first-child {
+    z-index: 3;
+    background: var(--card-2);
+}
+
+.data-table th.right:last-child,
+.data-table td.right:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--card);
+    box-shadow: -1px 0 0 var(--line-soft);
+}
+
+.data-table th.right:last-child {
+    z-index: 3;
+    background: var(--card-2);
+}
+
+/* 唯一允许换行的列：申请留言 / 内容类长文本 */
+.data-table td .cell-note {
+    display: block;
+    max-width: 260px;
+    white-space: normal;
+    line-height: 1.55;
+    color: var(--muted);
+    font-size: .8125rem;
 }
 
 .cell-book {

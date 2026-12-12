@@ -1,6 +1,7 @@
 package com.example.bookshare.controller.admin;
 
 import com.example.bookshare.service.ReviewService;
+import com.example.bookshare.common.PageQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -11,9 +12,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 /**
  * 后台书评与留言管理：隐藏/恢复违规内容。
@@ -33,12 +31,14 @@ public class AdminReviewController {
                        @RequestParam(defaultValue = "10") int size,
                        Model model) {
         boolean messageTab = "message".equals(tab);
+        int safePage = Math.max(page, 1);
+        int safeSize = size < 1 ? 10 : Math.min(size, 100);
         model.addAttribute("tab", messageTab ? "message" : "review");
         model.addAttribute("keyword", keyword);
         model.addAttribute("page", messageTab
-                ? reviewService.adminMessagePage(keyword, page, size)
-                : reviewService.adminPage(keyword, page, size));
-        model.addAttribute("pageQuery", buildPageQuery(messageTab, keyword, size));
+                ? reviewService.adminMessagePage(keyword, safePage, safeSize)
+                : reviewService.adminPage(keyword, safePage, safeSize));
+        model.addAttribute("pageQuery", buildPageQuery(messageTab, keyword, safeSize));
         return "admin/review";
     }
 
@@ -73,13 +73,10 @@ public class AdminReviewController {
     }
 
     private String buildPageQuery(boolean messageTab, String keyword, int size) {
-        StringBuilder sb = new StringBuilder("/admin/review?tab=")
-                .append(messageTab ? "message" : "review")
-                .append("&size=").append(Math.min(size, 100));
-        if (keyword != null && !keyword.isEmpty()) {
-            sb.append("&keyword=")
-                    .append(URLEncoder.encode(keyword, StandardCharsets.UTF_8));
-        }
-        return sb.toString();
+        return PageQuery.of("/admin/review")
+                .add("tab", messageTab ? "message" : "review")
+                .add("size", Math.min(size, 100))
+                .add("keyword", keyword)
+                .build();
     }
 }

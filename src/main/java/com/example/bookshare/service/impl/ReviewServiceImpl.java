@@ -163,7 +163,7 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public IPage<BookReviewVO> pageByBook(Long bookId, int page, int size) {
-        Page<BookReviewVO> pager = new Page<>(page < 1 ? 1 : page, Math.min(size, 50));
+        Page<BookReviewVO> pager = new Page<>(Math.max(page, 1), size < 1 ? 10 : Math.min(size, 50));
         IPage<BookReviewVO> result = reviewMapper.selectReviewPage(pager, bookId, 1);
         fillUsers(result.getRecords());
         return result;
@@ -204,7 +204,7 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public IPage<BookReviewVO> adminPage(String keyword, int page, int size) {
-        Page<BookReviewVO> pager = new Page<>(page < 1 ? 1 : page, Math.min(size, 100));
+        Page<BookReviewVO> pager = new Page<>(Math.max(page, 1), size < 1 ? 10 : Math.min(size, 100));
         IPage<BookReviewVO> result = reviewMapper.selectAdminReviewPage(pager, keyword);
         fillUsers(result.getRecords());
         return result;
@@ -212,7 +212,7 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public IPage<BookMessageVO> adminMessagePage(String keyword, int page, int size) {
-        Page<BookMessageVO> pager = new Page<>(page < 1 ? 1 : page, Math.min(size, 100));
+        Page<BookMessageVO> pager = new Page<>(Math.max(page, 1), size < 1 ? 10 : Math.min(size, 100));
         IPage<BookMessageVO> result = messageMapper.selectAdminMessagePage(pager, keyword);
         List<BookMessageVO> records = result.getRecords();
         if (records != null && !records.isEmpty()) {

@@ -546,6 +546,8 @@ h3 {
 .shot {
   margin: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--separator);
   border-radius: var(--radius-lg);
   background: var(--card);
@@ -555,9 +557,9 @@ h3 {
 .shot img {
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 11;
-  object-fit: cover;
-  object-position: top center;
+  flex: none;
+  display: block;
+  background: var(--bg-elevated);
   border-bottom: 1px solid var(--separator);
 }
 
@@ -578,8 +580,8 @@ h3 {
   font-weight: 600;
 }
 
-.shot:nth-child(2) img {
-  object-position: top 68px;
+.shot-wide {
+  margin-top: 18px;
 }
 
 .preview {

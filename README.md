@@ -19,14 +19,14 @@
   <img src="docs/screenshots/received-borrows.png" width="32%" alt="收到的申请">
 </p>
 <p align="center">
+  <img src="docs/screenshots/profile.png" width="32%" alt="个人资料与修改密码">
   <img src="docs/screenshots/admin-dashboard.png" width="32%" alt="后台数据看板">
   <img src="docs/screenshots/admin-borrow.png" width="32%" alt="后台借阅监管">
-  <img src="docs/screenshots/admin-confirm.png" width="32%" alt="危险操作二次确认弹窗">
 </p>
 <p align="center">
+  <img src="docs/screenshots/admin-confirm.png" width="32%" alt="危险操作二次确认弹窗">
   <img src="docs/screenshots/admin-user.png" width="32%" alt="后台用户管理悬浮窗">
   <img src="docs/screenshots/admin-role.png" width="32%" alt="后台角色管理">
-  <img src="docs/screenshots/admin-notice.png" width="32%" alt="后台公告管理">
 </p>
 
 ## 功能

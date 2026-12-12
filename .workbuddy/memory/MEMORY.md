@@ -86,6 +86,8 @@ com.example.bookshare
 - 跑完 `verify-*.ps1` 用 `sql/cleanup-test-data.sql` 清测试账号与图书；测试脚本发布图书已统一带 `/img/covers/c01.jpg`
 - 后台增删改统一 `<dialog class="admin-dialog">` + `static/js/admin-dialog.js`：右上角新增按钮，行内编辑按钮带 `data-dialog-open` 和 `data-*`，新增/编辑复用同一表单
 - 角色弹窗编辑同时保存资料与菜单：`data-edit-action` 指向 `/admin/role/menus/{id}`，新增仍走 `/admin/role/save`
+- 分页基地址一律用 `common.PageQuery`（`PageQuery.of(path).add(...).build()`），空筛选返回不带 `?` 的合法路径，模板 `fragments/pager.html` 再追加 `page`；禁止控制器或模板手拼 `&page=`，否则会生成 `/admin/borrow&page=2` 直接 404
+- `MybatisPlusConfig` 的 `PaginationInnerInterceptor` 已开启 `setOverflow(true)`：`page` 超过总页数会回落到第一页；所有接收 `page/size` 的入口仍要做 `page>=1`、`size>=1` 兜底，避免负值触发分页插件异常
 - 看板是后台首页（`/admin/dashboard`），2×2 图表 + `chart/overview` 概览数字；侧栏顺序按使用频率：看板、图书、借阅、书评、分类、公告、系统
 
 ## 已知文档缺陷

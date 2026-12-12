@@ -42,7 +42,8 @@ public class SysRoleServiceImpl implements SysRoleService {
                     .or().like(SysRole::getRoleCode, keyword));
         }
         wrapper.orderByAsc(SysRole::getId);
-        return roleMapper.selectPage(new Page<>(page, Math.min(size, 100)), wrapper);
+        return roleMapper.selectPage(
+                new Page<>(Math.max(page, 1), size < 1 ? 10 : Math.min(size, 100)), wrapper);
     }
 
     @Override

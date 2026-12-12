@@ -33,8 +33,8 @@
                th:href="@{/admin/dashboard}">管理后台</a>
         </nav>
         <div class="nav-user">
-            <span sec:authorize="isAuthenticated()" class="welcome"
-                  th:text="'你好，' + ${session.loginUser != null ? session.loginUser.displayName : ''}">你好</span>
+            <a sec:authorize="isAuthenticated()" class="welcome" th:href="@{/user/profile}"
+               th:text="'你好，' + ${session.loginUser != null ? session.loginUser.displayName : ''}">你好</a>
             <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-ghost btn-sm">登录</a>
             <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="btn btn-primary btn-sm">注册</a>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline-form">

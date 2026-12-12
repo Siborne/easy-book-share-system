@@ -1,6 +1,7 @@
 package com.example.bookshare.controller.admin;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.example.bookshare.common.PageQuery;
 import com.example.bookshare.model.entity.SysRole;
 import com.example.bookshare.service.SysMenuService;
 import com.example.bookshare.service.SysRoleService;
@@ -34,7 +35,9 @@ public class AdminRoleController {
                        @RequestParam(defaultValue = "1") int page,
                        @RequestParam(defaultValue = "10") int size,
                        Model model) {
-        IPage<SysRole> rolePage = roleService.page(keyword, page, size);
+        int safePage = Math.max(page, 1);
+        int safeSize = size < 1 ? 10 : Math.min(size, 100);
+        IPage<SysRole> rolePage = roleService.page(keyword, safePage, safeSize);
         model.addAttribute("page", rolePage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("menus", menuService.tree());
@@ -42,6 +45,10 @@ public class AdminRoleController {
         rolePage.getRecords()
                 .forEach(role -> menuIdsByRole.put(role.getId(), roleService.menuIdsOf(role.getId())));
         model.addAttribute("menuIdsByRole", menuIdsByRole);
+        model.addAttribute("pageQuery", PageQuery.of("/admin/role")
+                .add("size", safeSize)
+                .add("keyword", keyword)
+                .build());
         return "admin/role";
     }
 

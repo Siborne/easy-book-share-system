@@ -62,7 +62,7 @@
 
     <div class="empty" th:if="${page.records.isEmpty()}">没有符合条件的角色。</div>
 
-    <div th:replace="~{fragments/pager :: pager(${page}, ${keyword != null and keyword != '' ? '/admin/role?keyword=' + keyword : '/admin/role?'})}"></div>
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageQuery})}"></div>
 
     <dialog class="admin-dialog" data-admin-dialog
             data-create-title="新增角色" data-edit-title="编辑角色"

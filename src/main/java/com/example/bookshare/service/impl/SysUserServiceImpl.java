@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.bookshare.common.BizException;
+import com.example.bookshare.model.dto.PasswordDTO;
+import com.example.bookshare.model.dto.ProfileDTO;
 import com.example.bookshare.model.dto.UserQueryDTO;
 import com.example.bookshare.model.dto.UserSaveDTO;
 import com.example.bookshare.model.entity.SysRole;
@@ -250,5 +252,32 @@ public class SysUserServiceImpl implements SysUserService {
             throw new BizException("用户不存在");
         }
         return user;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateProfile(Long userId, ProfileDTO dto) {
+        SysUser user = requireUser(userId);
+        user.setNickname(dto.getNickname() == null ? null : dto.getNickname().trim());
+        user.setEmail(StringUtils.hasText(dto.getEmail()) ? dto.getEmail().trim() : null);
+        user.setPhone(StringUtils.hasText(dto.getPhone()) ? dto.getPhone().trim() : null);
+        userMapper.updateById(user);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void changePassword(Long userId, PasswordDTO dto) {
+        SysUser user = requireUser(userId);
+        if (!passwordEncoder.matches(dto.getOldPassword(), user.getPassword())) {
+            throw new BizException("原密码不正确");
+        }
+        if (!dto.getNewPassword().equals(dto.getConfirmPassword())) {
+            throw new BizException("两次输入的新密码不一致");
+        }
+        if (dto.getNewPassword().equals(dto.getOldPassword())) {
+            throw new BizException("新密码不能与原密码相同");
+        }
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        userMapper.updateById(user);
     }
 }

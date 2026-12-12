@@ -1,6 +1,8 @@
 package com.example.bookshare.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.example.bookshare.model.dto.PasswordDTO;
+import com.example.bookshare.model.dto.ProfileDTO;
 import com.example.bookshare.model.dto.UserQueryDTO;
 import com.example.bookshare.model.dto.UserSaveDTO;
 import com.example.bookshare.model.entity.SysUser;
@@ -62,4 +64,20 @@ public interface SysUserService extends UserDetailsService {
      * @return 用户实体
      */
     SysUser requireUser(Long userId);
+
+    /**
+     * 更新当前用户的昵称、邮箱与手机号。
+     *
+     * @param userId 用户主键
+     * @param dto    个人资料表单
+     */
+    void updateProfile(Long userId, ProfileDTO dto);
+
+    /**
+     * 修改密码，原密码不正确时拒绝。
+     *
+     * @param userId 用户主键
+     * @param dto    改密表单
+     */
+    void changePassword(Long userId, PasswordDTO dto);
 }

@@ -57,7 +57,13 @@
         open(form);
     }, true);
 
-    dialog.querySelector('[data-confirm-cancel]').addEventListener('click', close);
+    // 弹窗里有多个取消入口（右上角 × 与底部「取消」），必须逐个绑定。
+    Array.prototype.forEach.call(dialog.querySelectorAll('[data-confirm-cancel]'), function (node) {
+        node.addEventListener('click', function (event) {
+            event.preventDefault();
+            close();
+        });
+    });
     dialog.querySelector('[data-confirm-submit]').addEventListener('click', function () {
         if (!pendingForm) {
             close();

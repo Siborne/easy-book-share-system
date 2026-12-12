@@ -55,6 +55,7 @@
 - 后台增删改统一用 `dialog.admin-dialog` + `static/js/admin-dialog.js`：列表页右上角放一个新增按钮，编辑按钮带 `data-dialog-open` 与 `data-*` 回填字段；新增与编辑复用同一个表单，需要不同提交地址时用 `data-create-action` / `data-edit-action`（`{id}` 占位）。不要再写 `details.inline-edit` 内联浮层或页面顶部常驻表单。
 - 危险操作一律写 `form[data-confirm]`，不要再用 `onsubmit="return confirm(...)"`；需要填写原因时加 `data-confirm-extra="remark"`（表单内保留同名 hidden 或 input），危险按钮加 `data-confirm-danger="true"`。每个含表单的页面都要在 footer 后插入 `<div th:replace="~{layout/base :: confirmDialog}"></div>`。
 - 图书广场 `size` 默认 15，视图用 `view=card|list`（`BookQueryDTO#safeView()`）；新增列表页要同时提供卡片与列表两套 DOM，不要只改 CSS。
+- 分页链接统一由 `common.PageQuery` 生成基地址（始终带合法 `?`、参数自动 URL 编码、空值跳过），模板只走 `fragments/pager.html`；不要手拼 `&page=`，也不要让控制器返回不带 `?` 的基地址。`PaginationInnerInterceptor` 已开启 `overflow`，越界页码回到第一页。
 - 顶栏不再单列「我的申请 / 收到的申请」，统一入口是 `/user/borrows`（`tab=mine|received`）；后台导航只渲染 `session.menus`，入口是 `/admin/dashboard`。
 - 角色模型含 `ROLE_SUPER_ADMIN`：`/admin/**` 放行 `ADMIN` 与 `SUPER_ADMIN`，内置 `admin`（id=1）角色不可改、账号不可删；用户角色是单选下拉，`UserListVO#primaryRoleId` 取最高权限角色。改角色相关逻辑时同步 `sql/migration-super-admin.sql`。
 - 后台页面标题下不要再放说明性 `p.muted`；需要解释的规则写进弹窗 placeholder 或文档。

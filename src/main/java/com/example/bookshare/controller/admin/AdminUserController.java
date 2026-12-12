@@ -2,6 +2,7 @@ package com.example.bookshare.controller.admin;
 
 import com.example.bookshare.model.dto.UserQueryDTO;
 import com.example.bookshare.model.dto.UserSaveDTO;
+import com.example.bookshare.common.PageQuery;
 import com.example.bookshare.service.SysRoleService;
 import com.example.bookshare.service.SysUserService;
 import lombok.RequiredArgsConstructor;
@@ -17,9 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-
 /**
  * 后台用户管理：分页、新增、编辑、启停、分配角色与删除。
  */
@@ -68,15 +66,10 @@ public class AdminUserController {
     }
 
     private String buildPageQuery(UserQueryDTO query) {
-        StringBuilder sb = new StringBuilder("/admin/user?");
-        if (query.getStatus() != null) {
-            sb.append("status=").append(query.getStatus()).append("&");
-        }
-        if (query.getKeyword() != null && !query.getKeyword().isEmpty()) {
-            sb.append("keyword=")
-                    .append(URLEncoder.encode(query.getKeyword(), StandardCharsets.UTF_8))
-                    .append("&");
-        }
-        return sb.substring(0, sb.length() - 1);
+        return PageQuery.of("/admin/user")
+                .add("size", query.safeSize())
+                .add("status", query.getStatus())
+                .add("keyword", query.getKeyword())
+                .build();
     }
 }

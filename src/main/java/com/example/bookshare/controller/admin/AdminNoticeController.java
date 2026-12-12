@@ -2,6 +2,7 @@ package com.example.bookshare.controller.admin;
 
 import com.example.bookshare.model.dto.NoticeQueryDTO;
 import com.example.bookshare.model.dto.NoticeSaveDTO;
+import com.example.bookshare.common.PageQuery;
 import com.example.bookshare.security.SecurityUtils;
 import com.example.bookshare.service.NoticeService;
 import lombok.RequiredArgsConstructor;
@@ -65,15 +66,10 @@ public class AdminNoticeController {
     }
 
     private String buildPageQuery(NoticeQueryDTO query) {
-        StringBuilder sb = new StringBuilder("/admin/notice?");
-        if (query.getStatus() != null) {
-            sb.append("status=").append(query.getStatus()).append("&");
-        }
-        if (query.getKeyword() != null && !query.getKeyword().isEmpty()) {
-            sb.append("keyword=")
-                    .append(java.net.URLEncoder.encode(query.getKeyword(), java.nio.charset.StandardCharsets.UTF_8))
-                    .append("&");
-        }
-        return sb.substring(0, sb.length() - 1);
+        return PageQuery.of("/admin/notice")
+                .add("size", query.safeSize())
+                .add("status", query.getStatus())
+                .add("keyword", query.getKeyword())
+                .build();
     }
 }
