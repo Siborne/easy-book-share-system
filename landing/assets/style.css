@@ -537,13 +537,40 @@ h3 {
 }
 
 .shots {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--separator) transparent;
+  padding-bottom: 10px;
   margin-bottom: 18px;
 }
 
+.shots::-webkit-scrollbar {
+  height: 6px;
+}
+
+.shots::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--separator);
+}
+
+.shots:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.shots-hint {
+  margin-bottom: 12px;
+  color: var(--label-3);
+  font-size: 0.8125rem;
+}
+
 .shot {
+  flex: 0 0 clamp(280px, 46%, 520px);
+  scroll-snap-align: start;
   margin: 0;
   overflow: hidden;
   display: flex;
@@ -556,9 +583,11 @@ h3 {
 
 .shot img {
   width: 100%;
-  height: auto;
+  height: clamp(220px, 26vw, 360px);
   flex: none;
   display: block;
+  object-fit: cover;
+  object-position: top center;
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--separator);
 }
@@ -578,10 +607,6 @@ h3 {
   color: var(--label);
   font-size: 0.9375rem;
   font-weight: 600;
-}
-
-.shot-wide {
-  margin-top: 18px;
 }
 
 .preview {
@@ -989,8 +1014,8 @@ h3 {
     grid-column: span 2;
   }
 
-  .shots {
-    grid-template-columns: 1fr;
+  .shot {
+    flex-basis: min(86vw, 520px);
   }
 
   .preview-body {
