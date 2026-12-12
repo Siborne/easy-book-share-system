@@ -26,7 +26,9 @@ CREATE TABLE tmp_test_book AS
 SELECT id FROM book
 WHERE (id < 2001 OR id > 2028)
   AND (title LIKE '%测试%' OR title LIKE '%验证%' OR title LIKE '%联调%'
-       OR title LIKE '%回归%' OR title LIKE '%缓存%' OR title LIKE '%漂流测试%');
+       OR title LIKE '%回归%' OR title LIKE '%缓存%' OR title LIKE '%漂流测试%'
+       OR title LIKE '互动前置图书%' OR title LIKE '%TestBook%'
+       OR title LIKE '%Test%' OR title LIKE 'DBG-%');
 
 -- 依赖这些图书与账号的业务数据
 DELETE FROM book_review
@@ -73,8 +75,9 @@ WHERE id > 3
   AND id NOT IN (SELECT DISTINCT role_id FROM sys_user_role);
 
 -- 联调时改过的头像/封面指向不存在的文件，统一回退到默认封面
+-- 非演示图书（脚本自增 id）留空封面会在列表里显示占位块，统一补默认封面。
 UPDATE book SET cover_path = '/img/covers/c01.jpg'
-WHERE id BETWEEN 2001 AND 2028 AND (cover_path IS NULL OR cover_path = '');
+WHERE deleted = 0 AND (cover_path IS NULL OR cover_path = '');
 
 UPDATE sys_user SET avatar_path = NULL
 WHERE avatar_path LIKE '/upload/book/avatar-test%';

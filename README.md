@@ -15,7 +15,7 @@
 - **后台看板**：分类占比、月度借还趋势、热门图书、图书与借阅状态分布。
 - **运营管理**：用户、角色、菜单、公告、分类、书评留言与借阅监管。
 
-静态介绍页位于 `landing/`，可直接打开 `landing/index.html`，或通过 GitHub Pages 访问。
+静态介绍页位于 `landing/`，可直接打开 `landing/index.html`。仓库启用 GitHub Pages（Source 选择 GitHub Actions）后，`landing/**` 的变更会自动部署。
 
 ## 技术栈
 
