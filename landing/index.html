@@ -50,7 +50,7 @@
           </p>
         </div>
 
-        <div class="shelf" aria-label="阅渡演示书目封面">
+        <div class="shelf" role="group" aria-label="阅渡演示书目封面">
           <div class="book-stack">
             <figure class="book">
               <img src="assets/covers/c01.jpg" alt="《三体》封面" width="330" height="495">
@@ -135,10 +135,27 @@
       <div class="wrap">
         <div class="section-head">
           <h2>熟悉的后台，<br>不打断阅读的界面。</h2>
-          <p>左侧导航固定，内容区独立滚动。分组背景、语义色与系统字体让管理操作保持安静，数据本身成为焦点。</p>
+          <p>图书广场与详情页直接展示封面、状态和申请入口；后台左侧导航固定，内容区独立滚动。数据与操作各归其位。</p>
         </div>
 
-        <div class="preview" role="img" aria-label="阅渡后台数据看板界面示意，左侧为后台导航，右侧为图书统计与借还趋势图">
+        <div class="shots">
+          <figure class="shot">
+            <img src="assets/screenshots/book-list.jpg" alt="阅渡图书广场页面，展示筛选条件、图书卡片与借阅状态" width="1200" height="833">
+            <figcaption>
+              <strong>图书广场</strong>
+              <span>按分类、模式与排序筛选已上架图书</span>
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/book-detail.jpg" alt="阅渡图书详情页，展示《百年孤独》封面、分类、所有者与申请入口" width="1200" height="833">
+            <figcaption>
+              <strong>图书详情</strong>
+              <span>查看可借天数、浏览量与书评，登录后申请</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="preview">
           <div class="preview-bar">
             <strong>数据看板</strong>
             <span>演示数据</span>
@@ -216,18 +233,18 @@
               </div>
               <div class="recent-books">
                 <span class="recent-label">最近上架</span>
-                <a class="recent-book" href="http://localhost:8080/book/detail/2010">
+                <span class="recent-book">
                   <img src="assets/covers/c11.jpg" alt="《红楼梦》封面" width="1280" height="1828">
                   <span>红楼梦</span>
-                </a>
-                <a class="recent-book" href="http://localhost:8080/book/detail/2004">
+                </span>
+                <span class="recent-book">
                   <img src="assets/covers/c05.jpg" alt="《算法导论》封面" width="515" height="706">
                   <span>算法导论</span>
-                </a>
-                <a class="recent-book" href="http://localhost:8080/book/detail/2002">
+                </span>
+                <span class="recent-book">
                   <img src="assets/covers/c03.jpg" alt="《百年孤独》封面" width="353" height="500">
                   <span>百年孤独</span>
-                </a>
+                </span>
               </div>
             </div>
           </div>
@@ -269,13 +286,14 @@
     <section class="cta">
       <div class="wrap">
         <div class="cta-panel">
+          <span class="cta-watermark" aria-hidden="true">渡</span>
           <div>
             <h2>让闲置的书，<br>继续被翻开。</h2>
-            <p>本地启动后即可使用完整演示数据。管理员与读者账号均已准备好，也可以从 GitHub 获取源码自行部署。</p>
+            <p>克隆仓库后按 README 用 Docker Compose 一键启动，即可获得完整演示数据。管理员与读者账号均已准备好。</p>
           </div>
           <div class="cta-actions">
-            <a class="button button-primary" href="http://localhost:8080">打开在线演示</a>
-            <a class="button button-secondary" href="https://github.com/Siborne/easy-book-share-system">前往 GitHub</a>
+            <a class="button button-primary" href="https://github.com/Siborne/easy-book-share-system">前往 GitHub</a>
+            <a class="button button-secondary" href="http://localhost:8080">在线演示</a>
           </div>
         </div>
       </div>

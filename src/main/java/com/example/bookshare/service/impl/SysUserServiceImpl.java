@@ -61,6 +61,10 @@ public class SysUserServiceImpl implements SysUserService {
         }
         List<String> roles = userMapper.selectRoleCodes(user.getId());
         List<String> perms = menuMapper.selectPermsByUserId(user.getId());
+        // 超级管理员是内置最高权限：即使角色菜单被误删，也补齐按钮级权限，避免收藏/书评等入口 403。
+        if (roles.contains("ROLE_SUPER_ADMIN")) {
+            perms = menuMapper.selectAllPerms();
+        }
         return new LoginUser(user.getId(), user.getUsername(), user.getPassword(),
                 user.getNickname(), user.getAvatarPath(), user.getStatus(), roles, perms);
     }

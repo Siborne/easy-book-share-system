@@ -27,4 +27,9 @@ public interface SysMenuMapper extends BaseMapper<SysMenu> {
             + "WHERE ur.user_id = #{userId} AND m.status = 1 "
             + "AND m.perms IS NOT NULL AND m.perms <> ''")
     List<String> selectPermsByUserId(@Param("userId") Long userId);
+
+    /** 全量权限标识，供超级管理员兜底使用。 */
+    @Select("SELECT DISTINCT perms FROM sys_menu "
+            + "WHERE status = 1 AND perms IS NOT NULL AND perms <> '' ORDER BY perms")
+    List<String> selectAllPerms();
 }

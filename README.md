@@ -6,6 +6,29 @@
 
 项目使用 Spring Boot 2.7 与 Thymeleaf 服务端渲染，MySQL 保存业务数据，Redis 承载热点缓存与浏览量计数，RabbitMQ 处理站内信、延迟提醒与异步落库。
 
+## 界面预览
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="32%" alt="首页：公告轮播与最新上架">
+  <img src="docs/screenshots/plaza-card.png" width="32%" alt="图书广场卡片视图">
+  <img src="docs/screenshots/plaza-list.png" width="32%" alt="图书广场列表视图">
+</p>
+<p align="center">
+  <img src="docs/screenshots/detail.png" width="32%" alt="图书详情与借阅申请">
+  <img src="docs/screenshots/my-borrows.png" width="32%" alt="我的借阅">
+  <img src="docs/screenshots/received-borrows.png" width="32%" alt="收到的申请">
+</p>
+<p align="center">
+  <img src="docs/screenshots/admin-dashboard.png" width="32%" alt="后台数据看板">
+  <img src="docs/screenshots/admin-borrow.png" width="32%" alt="后台借阅监管">
+  <img src="docs/screenshots/admin-confirm.png" width="32%" alt="危险操作二次确认弹窗">
+</p>
+<p align="center">
+  <img src="docs/screenshots/admin-user.png" width="32%" alt="后台用户管理悬浮窗">
+  <img src="docs/screenshots/admin-role.png" width="32%" alt="后台角色管理">
+  <img src="docs/screenshots/admin-notice.png" width="32%" alt="后台公告管理">
+</p>
+
 ## 功能
 
 - **图书发布与审核**：填写书目信息、上传封面，选择借阅或漂流；管理员审核通过后上架。
@@ -15,7 +38,7 @@
 - **后台看板**：分类占比、月度借还趋势、热门图书、图书与借阅状态分布。
 - **运营管理**：用户、角色、菜单、公告、分类、书评留言与借阅监管。
 
-静态介绍页位于 `landing/`，可直接打开 `landing/index.html`。仓库启用 GitHub Pages（Source 选择 GitHub Actions）后，`landing/**` 的变更会自动部署。
+静态介绍页位于 `landing/`，内含真实书封与图书广场、详情页截图，可直接打开 `landing/index.html`。仓库启用 GitHub Pages（Source 选择 GitHub Actions）后，`landing/**` 的变更会自动部署。
 
 ## 技术栈
 
@@ -63,7 +86,7 @@ docker compose -p book-share -f docker/docker-compose.yml up -d --build
 
 | 账号 | 密码 | 角色 |
 |---|---|---|
-| `admin` | `123456` | 管理员 |
+| `admin` | `123456` | 超级管理员 |
 | `reader` | `123456` | 普通用户 |
 
 RabbitMQ 管理台位于 <http://localhost:15672>，账号密码为 `guest / guest`。

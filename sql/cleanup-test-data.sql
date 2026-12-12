@@ -61,6 +61,12 @@ DELETE FROM book WHERE id IN (SELECT id FROM tmp_test_book);
 DELETE FROM sys_user_role WHERE user_id IN (SELECT id FROM tmp_test_user);
 DELETE FROM sys_user WHERE id IN (SELECT id FROM tmp_test_user);
 
+-- 测试脚本创建的公告：标题含缓存/联调/测试，且不是 data.sql 的固定公告
+DELETE FROM notice
+WHERE id > 2
+  AND (title LIKE '%缓存公告%' OR title LIKE '%联调公告%'
+       OR title LIKE '%测试公告%' OR title LIKE '%验证公告%');
+
 -- 测试脚本创建的角色：编码带时间戳后缀或名称含测试，且没有用户引用
 DELETE FROM sys_role_menu
 WHERE role_id IN (SELECT id FROM sys_role

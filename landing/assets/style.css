@@ -536,6 +536,52 @@ h3 {
   padding-top: 0;
 }
 
+.shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.shot {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.shot img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+  object-position: top center;
+  border-bottom: 1px solid var(--separator);
+}
+
+.shot figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 16px 20px;
+  color: var(--label-2);
+  font-size: 0.8125rem;
+}
+
+.shot figcaption strong {
+  color: var(--label);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.shot:nth-child(2) img {
+  object-position: top 68px;
+}
+
 .preview {
   overflow: hidden;
   border: 1px solid var(--separator);
@@ -760,10 +806,6 @@ h3 {
   font-size: 0.75rem;
 }
 
-.recent-book:hover {
-  color: var(--accent);
-}
-
 .recent-book img {
   width: 28px;
   height: 40px;
@@ -836,8 +878,7 @@ h3 {
   color: var(--accent-on);
 }
 
-.cta-panel::after {
-  content: "渡";
+.cta-watermark {
   position: absolute;
   right: 2%;
   bottom: -0.24em;
@@ -944,6 +985,10 @@ h3 {
 
   .feature:first-child {
     grid-column: span 2;
+  }
+
+  .shots {
+    grid-template-columns: 1fr;
   }
 
   .preview-body {
